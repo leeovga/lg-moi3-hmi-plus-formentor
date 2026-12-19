@@ -1,0 +1,430 @@
+diff --git a/Tools/hmi-local/overlay/performance/resources/moi3/tile-runtime/i18n/en.properties b/Tools/hmi-local/overlay/performance/resources/moi3/tile-runtime/i18n/en.properties
+index 94cdb15..709daa8 100644
+--- a/Tools/hmi-local/overlay/performance/resources/moi3/tile-runtime/i18n/en.properties
++++ b/Tools/hmi-local/overlay/performance/resources/moi3/tile-runtime/i18n/en.properties
+@@ -379,3 +379,31 @@ maps.carplay.state.restoring=Restoring
+ maps.carplay.state.error=Trial failed
+ maps.carplay.state.rebootRequired=Restart required
+ maps.carplay.state.unavailable=Unavailable
++
++# Isolated CarPlay Digital Cockpit menu candidate
++maps.carplay.menu.title=CarPlay Digital Cockpit
++maps.carplay.menu.allow=Allow trial (HMI session only)
++maps.carplay.menu.activation=Activation: manual only
++maps.carplay.menu.application=Apple Maps: phase 1 target
++maps.carplay.menu.appsPending=Google Maps / Waze: pending
++maps.carplay.menu.connection=Connection target: USB or wireless
++maps.carplay.menu.restore=Native restoration: required
++maps.carplay.menu.status=Unavailable: USB67 pending
++maps.carplay.menu.activeSource=Active source: not verified
++maps.carplay.menu.startBlocked=Start trial: blocked
++maps.carplay.menu.reset=Reset local preference
++maps.carplay.menu.diagnostics=CarPlay diagnostics
++maps.carplay.menu.profile=Target: 1989 SE / H42.325.153
++maps.carplay.menu.resolution=Cockpit geometry: not verified
++maps.carplay.menu.assets=Authorized assets: pending
++maps.carplay.menu.receiver=Receiver: not verified
++maps.carplay.menu.stationary=Stationary: not verified
++maps.carplay.menu.aa=Android Auto occupancy: unknown
++maps.carplay.menu.surface=Surface ownership: not verified
++maps.carplay.menu.gate=Presentation gate: not verified
++maps.carplay.menu.video=Video: not verified
++maps.carplay.menu.receipt=Restoration receipt: not verified
++maps.carplay.menu.event.INIT=Local: menu initialized
++maps.carplay.menu.event.PREF_ON=Local: preference enabled
++maps.carplay.menu.event.PREF_OFF=Local: preference disabled
++maps.carplay.menu.event.PREF_RESET=Local: preference reset
+diff --git a/Tools/hmi-local/overlay/performance/resources/moi3/tile-runtime/i18n/es.properties b/Tools/hmi-local/overlay/performance/resources/moi3/tile-runtime/i18n/es.properties
+index 31c89c0..4541a8c 100644
+--- a/Tools/hmi-local/overlay/performance/resources/moi3/tile-runtime/i18n/es.properties
++++ b/Tools/hmi-local/overlay/performance/resources/moi3/tile-runtime/i18n/es.properties
+@@ -379,3 +379,31 @@ maps.carplay.state.restoring=Restaurando
+ maps.carplay.state.error=Prueba fallida
+ maps.carplay.state.rebootRequired=Reinicio necesario
+ maps.carplay.state.unavailable=No disponible
++
++# Isolated CarPlay Digital Cockpit menu candidate
++maps.carplay.menu.title=CarPlay Digital Cockpit
++maps.carplay.menu.allow=Permitir prueba (solo esta sesión)
++maps.carplay.menu.activation=Activación: solo manual
++maps.carplay.menu.application=Apple Maps: objetivo de fase 1
++maps.carplay.menu.appsPending=Google Maps / Waze: pendientes
++maps.carplay.menu.connection=Conexión prevista: USB o inalámbrica
++maps.carplay.menu.restore=Restauración original: obligatoria
++maps.carplay.menu.status=No disponible: USB67 pendiente
++maps.carplay.menu.activeSource=Fuente activa: sin verificar
++maps.carplay.menu.startBlocked=Iniciar prueba: bloqueado
++maps.carplay.menu.reset=Restablecer preferencia local
++maps.carplay.menu.diagnostics=Diagnóstico CarPlay
++maps.carplay.menu.profile=Objetivo: 1989 SE / H42.325.153
++maps.carplay.menu.resolution=Geometría cockpit: sin verificar
++maps.carplay.menu.assets=Activos autorizados: pendientes
++maps.carplay.menu.receiver=Receptor: sin verificar
++maps.carplay.menu.stationary=Vehículo detenido: sin verificar
++maps.carplay.menu.aa=Ocupación Android Auto: desconocida
++maps.carplay.menu.surface=Propiedad de superficie: sin verificar
++maps.carplay.menu.gate=Permiso de presentación: sin verificar
++maps.carplay.menu.video=Vídeo: sin verificar
++maps.carplay.menu.receipt=Restauración confirmada: sin verificar
++maps.carplay.menu.event.INIT=Local: menú inicializado
++maps.carplay.menu.event.PREF_ON=Local: preferencia activada
++maps.carplay.menu.event.PREF_OFF=Local: preferencia desactivada
++maps.carplay.menu.event.PREF_RESET=Local: preferencia restablecida
+diff --git a/Tools/hmi-local/overlay/performance/src/moi3/performance/CarplayMenuSettings.java b/Tools/hmi-local/overlay/performance/src/moi3/performance/CarplayMenuSettings.java
+new file mode 100644
+index 0000000..6c6a96f
+--- /dev/null
++++ b/Tools/hmi-local/overlay/performance/src/moi3/performance/CarplayMenuSettings.java
+@@ -0,0 +1,86 @@
++package moi3.performance;
++
++import java.util.ArrayList;
++import java.util.List;
++
++/** Isolated presentation only. No receptor, native commands, files or persisted trial consent.
++ *  This candidate intentionally never transitions out of Unavailable.
++ */
++final class CarplayMenuSettings {
++    static final int ENTRY=120, ALLOW_TRIAL=121, ACTIVATION=122, APPLICATION=123,
++        CONNECTION=124, RESTORE=125, STATUS=126, ACTIVE_SOURCE=127, START=128,
++        RESET=129, DIAGNOSTICS=130, PROFILE=131, RESOLUTION=132, ASSETS=133,
++        RECEIVER=134, STATIONARY=135, AA=136, SURFACE=137, GATE=138, VIDEO=139,
++        RECEIPT=140, EVENT_FIRST=141, EVENT_LAST=145, APPS_PENDING=146;
++    private static final String PREFIX="maps.carplay.menu.";
++    private static final int MAX_EVENTS=30;
++    private enum Event { INIT, PREF_ON, PREF_OFF, PREF_RESET }
++    private static final List<Event> events=new ArrayList<Event>(MAX_EVENTS);
++    private static boolean allowTrial;
++    private static long revision;
++    static { events.add(Event.INIT); }
++    private CarplayMenuSettings(){}
++
++    static boolean owns(int kind){return kind>=ENTRY&&kind<=APPS_PENDING;}
++    static void assertDisjoint(int[] kinds){
++        for(int kind:kinds)if(owns(kind))throw new IllegalStateException("Reserved CarPlay row ID: "+kind);
++    }
++    static int[] subpageKinds(){
++        return new int[]{ALLOW_TRIAL,ACTIVATION,APPLICATION,APPS_PENDING,CONNECTION,RESTORE,
++            STATUS,ACTIVE_SOURCE,START,RESET,DIAGNOSTICS,PROFILE,RESOLUTION,ASSETS,
++            RECEIVER,STATIONARY,AA,SURFACE,GATE,VIDEO,RECEIPT,141,142,143,144,145};
++    }
++    static boolean config(int kind){return kind>=ALLOW_TRIAL&&kind<=DIAGNOSTICS||kind==APPS_PENDING;}
++    static synchronized boolean diagnostic(int kind){
++        return kind>=PROFILE&&kind<=RECEIPT||kind>=EVENT_FIRST&&kind<=EVENT_LAST&&kind-EVENT_FIRST<events.size();
++    }
++    static boolean navigation(int kind){return kind==ENTRY||kind==DIAGNOSTICS;}
++    static boolean actionRow(int kind){return navigation(kind)||kind==RESET;}
++    static boolean information(int kind){return owns(kind)&&!actionRow(kind)&&kind!=ALLOW_TRIAL;}
++    static synchronized boolean enabled(int kind){return navigation(kind)||kind==ALLOW_TRIAL||kind==RESET&&allowTrial;}
++    static synchronized boolean checked(int kind){return kind==ALLOW_TRIAL&&allowTrial;}
++    static synchronized long revision(){return revision;}
++    static synchronized void action(int kind){
++        if(!enabled(kind))return;
++        if(kind==ALLOW_TRIAL){allowTrial=!allowTrial;record(allowTrial?Event.PREF_ON:Event.PREF_OFF);}
++        else if(kind==RESET){allowTrial=false;record(Event.PREF_RESET);}
++    }
++    private static void record(Event event){
++        if(events.size()==MAX_EVENTS)events.remove(0);
++        events.add(event);revision++;
++    }
++    static synchronized int eventCount(){return events.size();}
++    static String title(boolean diagnostic){return TileText.text(PREFIX+(diagnostic?"diagnostics":"title"));}
++    static synchronized String label(int kind){
++        String key;
++        switch(kind){
++            case ENTRY:key="title";break;
++            case ALLOW_TRIAL:key="allow";break;
++            case ACTIVATION:key="activation";break;
++            case APPLICATION:key="application";break;
++            case APPS_PENDING:key="appsPending";break;
++            case CONNECTION:key="connection";break;
++            case RESTORE:key="restore";break;
++            case STATUS:key="status";break;
++            case ACTIVE_SOURCE:key="activeSource";break;
++            case START:key="startBlocked";break;
++            case RESET:key="reset";break;
++            case DIAGNOSTICS:key="diagnostics";break;
++            case PROFILE:key="profile";break;
++            case RESOLUTION:key="resolution";break;
++            case ASSETS:key="assets";break;
++            case RECEIVER:key="receiver";break;
++            case STATIONARY:key="stationary";break;
++            case AA:key="aa";break;
++            case SURFACE:key="surface";break;
++            case GATE:key="gate";break;
++            case VIDEO:key="video";break;
++            case RECEIPT:key="receipt";break;
++            default:
++                if(kind<EVENT_FIRST||kind>EVENT_LAST)throw new IllegalArgumentException("Invalid CarPlay row");
++                int at=events.size()-1-(kind-EVENT_FIRST);
++                return at<0?"":TileText.text(PREFIX+"event."+events.get(at).name());
++        }
++        return TileText.text(PREFIX+key);
++    }
++}
+diff --git a/Tools/hmi-local/overlay/performance/src/moi3/performance/ClusterMapSettings.java b/Tools/hmi-local/overlay/performance/src/moi3/performance/ClusterMapSettings.java
+index 711be0a..d8ae8df 100644
+--- a/Tools/hmi-local/overlay/performance/src/moi3/performance/ClusterMapSettings.java
++++ b/Tools/hmi-local/overlay/performance/src/moi3/performance/ClusterMapSettings.java
+@@ -29,12 +29,11 @@ final class ClusterMapSettings {
+     private ClusterMapSettings(){}
+ 
+     // Keep the persisted aspect-ratio field/IDs compatible; it is no longer a UI option.
+-    static int[] kinds(){int[] result=new int[COUNT+4];result[0]=MapSourceSettings.CLUSTER;result[1]=CarplayTrialSettings.KIND;result[2]=RESTART;result[3]=STATUS;int at=4;for(int i=0;i<COUNT;i++)if(BASE+i!=108)result[at++]=BASE+i;result[at]=RESET;return result;}
+-    static boolean owns(int kind){return kind>=BASE&&kind<=RESET||kind==RESTART||kind==CarplayTrialSettings.KIND||MapSourceSettings.owns(kind);}
+-    static boolean enabled(int kind){return kind==CarplayTrialSettings.KIND?CarplayTrialSettings.enabled():!owns(kind)||MapSourceSettings.owns(kind)||kind==STATUS||MapSourceSettings.selected(MapSourceSettings.CLUSTER)==1;}
++    static int[] kinds(){int[] result=new int[COUNT+3];result[0]=MapSourceSettings.CLUSTER;result[1]=RESTART;result[2]=STATUS;int at=3;for(int i=0;i<COUNT;i++)if(BASE+i!=108)result[at++]=BASE+i;result[at]=RESET;return result;}
++    static boolean owns(int kind){return kind>=BASE&&kind<=RESET||kind==RESTART||MapSourceSettings.owns(kind);}
++    static boolean enabled(int kind){return !owns(kind)||MapSourceSettings.owns(kind)||kind==STATUS||MapSourceSettings.selected(MapSourceSettings.CLUSTER)==1;}
+     static boolean isBoolean(int kind){return kind==100||kind==101||kind==108||kind==112||kind==114;}
+     static String shortLabel(int kind){
+-        if(kind==CarplayTrialSettings.KIND)return CarplayTrialSettings.label();
+         if(MapSourceSettings.owns(kind))return MapSourceSettings.label(kind);
+         if(kind==RESTART)return text("maps.restartMap");
+         if(kind==STATUS)return text("maps.apply");
+@@ -44,17 +43,16 @@ final class ClusterMapSettings {
+         return kind==100||kind==101||kind==109||kind==110?TileText.format("maps.restartAA",label):label;
+     }
+     static String label(int kind){
+-        if(kind==RESTART||kind==CarplayTrialSettings.KIND||MapSourceSettings.owns(kind))return shortLabel(kind);
++        if(kind==RESTART||MapSourceSettings.owns(kind))return shortLabel(kind);
+         if(kind==STATUS)return text("maps.cluster");
+         String label=kind==RESET?text("maps.reset"):text("maps."+LABELS[kind-BASE]);
+         return TileText.format("maps.clusterLabel",label);
+     }
+-    static int count(int kind){return kind==CarplayTrialSettings.KIND||MapSourceSettings.owns(kind)?2:kind==STATUS||kind==RESTART?1:kind==RESET?2:MAX[kind-BASE]-MIN[kind-BASE]+1;}
++    static int count(int kind){return MapSourceSettings.owns(kind)?2:kind==STATUS||kind==RESTART?1:kind==RESET?2:MAX[kind-BASE]-MIN[kind-BASE]+1;}
+     static synchronized int selected(int kind){load();return MapSourceSettings.owns(kind)?MapSourceSettings.selected(kind):kind>=STATUS?0:values[kind-BASE]-MIN[kind-BASE];}
+     static synchronized boolean checked(int kind){load();return values[kind-BASE]!=0;}
+     static String option(int kind,int index){
+         if(index<0||index>=count(kind))throw new IllegalArgumentException("Invalid cluster option");
+-        if(kind==CarplayTrialSettings.KIND)return CarplayTrialSettings.option(index);
+         if(MapSourceSettings.owns(kind))return MapSourceSettings.option(index);
+         if(kind==RESTART)return text("maps.restart");
+         if(kind==STATUS)return status();if(kind==RESET)return text(index==0?"maps.keepCurrent":"maps.restoreDefaults");
+@@ -63,11 +61,10 @@ final class ClusterMapSettings {
+         return number+(kind==111?" s":" px");
+     }
+     static synchronized String status(){load();return text(message); }
+-    static synchronized long revision(){load();return revision+CarplayTrialSettings.revision();}
++    static synchronized long revision(){load();return revision;}
+     static synchronized void reload(){MapSourceSettings.reload();loaded=false;load();revision++;}
+     static synchronized void select(int kind,int index){
+         load();if(!owns(kind)||!enabled(kind)||kind==STATUS||index<0||index>=count(kind))return;
+-        if(kind==CarplayTrialSettings.KIND){CarplayTrialSettings.select(index);return;}
+         if(kind==RESTART){
+             Path parent=desired().toAbsolutePath().getParent(),temp=null;
+             try{Files.createDirectories(parent);temp=Files.createTempFile(parent,".cluster-restart-",".tmp");
+diff --git a/Tools/hmi-local/overlay/performance/src/moi3/performance/ClusterSettingsNavigation.java b/Tools/hmi-local/overlay/performance/src/moi3/performance/ClusterSettingsNavigation.java
+index ac6b6c8..2469b9e 100644
+--- a/Tools/hmi-local/overlay/performance/src/moi3/performance/ClusterSettingsNavigation.java
++++ b/Tools/hmi-local/overlay/performance/src/moi3/performance/ClusterSettingsNavigation.java
+@@ -14,6 +14,7 @@ final class ClusterSettingsNavigation {
+     private static long requested;
+     static final int SCREEN=0,CLUSTER=1,TILES=2,NAVIGATION=3,TOOLBOX=5,HOME=6,VEHICLE=7,CREDITS=8;
+     static final int EXPERT=9;
++    static final int CARPLAY=30,CARPLAY_DIAGNOSTICS=31;
+     private static int requestedPage;
+     private static WidgetModel navigationTemplate;
+     static WidgetModel navigationTemplate(){return navigationTemplate;}
+diff --git a/Tools/hmi-local/overlay/performance/src/moi3/performance/HmiPlusSettings.java b/Tools/hmi-local/overlay/performance/src/moi3/performance/HmiPlusSettings.java
+index 668e90d..44b3567 100644
+--- a/Tools/hmi-local/overlay/performance/src/moi3/performance/HmiPlusSettings.java
++++ b/Tools/hmi-local/overlay/performance/src/moi3/performance/HmiPlusSettings.java
+@@ -52,7 +52,10 @@ public final class HmiPlusSettings {
+         }
+     }
+     static int destination(int kind){return kind==CREDITS?ClusterSettingsNavigation.CREDITS:kind==DISPLAY?ClusterSettingsNavigation.TILES:kind==MAPS?ClusterSettingsNavigation.CLUSTER:kind==VEHICLE?ClusterSettingsNavigation.VEHICLE:ClusterSettingsNavigation.TOOLBOX;}
+-    static String title(int page){return page==ClusterSettingsNavigation.CREDITS?label(CREDITS):page==ClusterSettingsNavigation.HOME?"HMI+":label(page==ClusterSettingsNavigation.TILES?DISPLAY:page==ClusterSettingsNavigation.CLUSTER?MAPS:page==ClusterSettingsNavigation.VEHICLE?VEHICLE:UPDATES);}
++    static String title(int page){
++        if(page==ClusterSettingsNavigation.CARPLAY)return CarplayMenuSettings.title(false);
++        if(page==ClusterSettingsNavigation.CARPLAY_DIAGNOSTICS)return CarplayMenuSettings.title(true);
++        return page==ClusterSettingsNavigation.CREDITS?label(CREDITS):page==ClusterSettingsNavigation.HOME?"HMI+":label(page==ClusterSettingsNavigation.TILES?DISPLAY:page==ClusterSettingsNavigation.CLUSTER?MAPS:page==ClusterSettingsNavigation.VEHICLE?VEHICLE:UPDATES);}
+     static void nativeNavigation(){
+         try{Class.forName("LocalScreens").getMethod("requestNavCustomization").invoke(null);}
+         catch(ReflectiveOperationException failure){System.err.println("[LOCAL NAV CUSTOMIZATION] "+failure);}
+diff --git a/Tools/hmi-local/overlay/performance/src/moi3/performance/TileSettingsPanel.java b/Tools/hmi-local/overlay/performance/src/moi3/performance/TileSettingsPanel.java
+index d302e54..5b258ae 100644
+--- a/Tools/hmi-local/overlay/performance/src/moi3/performance/TileSettingsPanel.java
++++ b/Tools/hmi-local/overlay/performance/src/moi3/performance/TileSettingsPanel.java
+@@ -42,15 +42,16 @@ final class TileSettingsPanel {
+         rows[pages.length]=RESET_TILES;
+         return rows;
+     }
+-    private static boolean toggle(int kind){return kind==VALUES||kind==MINMAX||kind==HIDE_TITLES||ClusterMapSettings.isBoolean(kind)||TilePageVisibility.owns(kind)||VehicleSettings.owns(kind)&&!VehicleSettings.information(kind);}
++    private static boolean toggle(int kind){return kind==CarplayMenuSettings.ALLOW_TRIAL||kind==VALUES||kind==MINMAX||kind==HIDE_TITLES||ClusterMapSettings.isBoolean(kind)||TilePageVisibility.owns(kind)||VehicleSettings.owns(kind)&&!VehicleSettings.information(kind);}
+     private static int subjectPage(int kind) {
+         for(int i=0;i<TILE_SUBJECTS.length;i++)if(TILE_SUBJECTS[i]==kind)return FIRST_TILE_SUBPAGE+i;
+         return -1;
+     }
+     private static boolean tileSubpage(int page){return page>=FIRST_TILE_SUBPAGE&&page<FIRST_TILE_SUBPAGE+TILE_SUBJECTS.length;}
+     private static String pageTitle(int page){return tileSubpage(page)?label(TILE_SUBJECTS[page-FIRST_TILE_SUBPAGE]):HmiPlusSettings.title(page);}
+-    private static boolean readOnly(int kind){return VehicleSettings.information(kind)||HmiPlusSettings.creditInformation(kind)||ToolboxSettings.information(kind);}
++    private static boolean readOnly(int kind){return CarplayMenuSettings.information(kind)||VehicleSettings.information(kind)||HmiPlusSettings.creditInformation(kind)||ToolboxSettings.information(kind);}
+     private static int choiceCount(int kind){
++        if(CarplayMenuSettings.owns(kind))return 1;
+         if(kind==SCOPE_FIRST||kind==SCOPE_SECOND)return SignalScopePage.signalCount();
+         if(kind==SCOPE_WINDOW)return TileThemeSettings.SCOPE_WINDOWS.length;
+         if(kind==PHOTO_TIMER)return TileThemeSettings.PICTURE_SECONDS.length;
+@@ -58,6 +59,7 @@ final class TileSettingsPanel {
+         return ToolboxSettings.owns(kind)?1:ClusterMapSettings.owns(kind)?ClusterMapSettings.count(kind):choices(kind).length;
+     }
+     private static String choiceLabel(int kind,int index){
++        if(CarplayMenuSettings.owns(kind))return CarplayMenuSettings.label(kind);
+         if(ToolboxSettings.owns(kind))return ToolboxSettings.value(kind);
+         if(ClusterMapSettings.owns(kind))return ClusterMapSettings.option(kind,index);
+         if(kind==SCOPE_FIRST||kind==SCOPE_SECOND)return SignalScopePage.signalLabel(index);
+@@ -112,14 +114,21 @@ final class TileSettingsPanel {
+             throw new IllegalStateException("Unsupported Screen settings structure; native screen kept");
+         AbstractTemplateList list=(AbstractTemplateList)toggle.getParent();
+         if(!(list.getWidgetCloneFactory() instanceof AuthoredFactory))throw new IllegalStateException("Initial clone-factory hook missing; native screen kept");
++        // Reject reserved-ID collisions before installing any native row.
++        for(int[] kinds:new int[][]{activeKinds(),ClusterMapSettings.kinds(),ToolboxSettings.kinds(),HmiPlusSettings.kinds(),HmiPlusSettings.creditRows(),VehicleSettings.kinds(),new int[]{MapSourceSettings.TILE}})
++            CarplayMenuSettings.assertDisjoint(kinds);
+         ClusterMapSettings.reload();
+         State state=new State(view,list,(ContainerModel)popup.getParent(),toggle,choice,(DropDownModel)popup);
+         // Construct off-tree. A missing template/property never leaves a partially installed screen.
+         for(int kind:activeKinds()){Row row=state.make(kind,false);row.set_availableInVariant(false);state.masters.add(row);}
+         for(int kind:ClusterMapSettings.kinds()){
+             Row row=state.make(kind,false);row.set_availableInVariant(false);state.masters.add(row);
+-            if(kind==MapSourceSettings.CLUSTER){Row source=state.make(MapSourceSettings.TILE,false);source.set_availableInVariant(false);state.masters.add(source);}
++            if(kind==MapSourceSettings.CLUSTER){
++                Row source=state.make(MapSourceSettings.TILE,false);source.set_availableInVariant(false);state.masters.add(source);
++                Row entry=state.make(CarplayMenuSettings.ENTRY,false);entry.set_availableInVariant(false);state.masters.add(entry);
++            }
+         }
++        for(int kind:CarplayMenuSettings.subpageKinds()){Row row=state.make(kind,false);row.set_availableInVariant(false);state.masters.add(row);}
+         for(int kind:ToolboxSettings.kinds()){Row row=state.make(kind,false);row.set_availableInVariant(false);state.masters.add(row);}
+         for(int kind:HmiPlusSettings.kinds()){Row row=state.make(kind,false);row.set_availableInVariant(false);state.masters.add(row);}
+         for(int kind:HmiPlusSettings.creditRows()){Row row=state.make(kind,false);row.set_availableInVariant(false);state.masters.add(row);}
+@@ -184,7 +193,7 @@ final class TileSettingsPanel {
+         // Keep the native list in place while polling values. Its row-height notifications handle reflow.
+         if(state.page==ClusterSettingsNavigation.TOOLBOX||state.page==ClusterSettingsNavigation.VEHICLE)state.syncValues();
+         state.syncUpdateOverlay();
+-        if(state.revision!=TileThemeSettings.revision()||state.clusterRevision!=ClusterMapSettings.revision()||state.languageRevision!=HmiLanguage.revision()
++        if(state.revision!=TileThemeSettings.revision()||state.clusterRevision!=ClusterMapSettings.revision()||state.carplayRevision!=CarplayMenuSettings.revision()||state.languageRevision!=HmiLanguage.revision()
+             ||!state.resetStatus.equals(NativeTileMigration.resetStatus()))state.refresh();
+     }}
+     private static State stateOf(ViewModel view){if(view==null)return null;WidgetModel donor=NativeSettingsWidgets.find(view,"ProximityOnOff");return donor==null?null:STATES.get(donor.getParent());}
+@@ -221,6 +230,7 @@ final class TileSettingsPanel {
+         @Override public void deInit(){disposeDrawable(rectangle);rectangle=null;super.deInit();}
+     }
+     static int selected(int kind){
++        if(CarplayMenuSettings.owns(kind))return CarplayMenuSettings.checked(kind)?1:0;
+         if(ToolboxSettings.owns(kind))return 0;
+         if(ClusterMapSettings.owns(kind))return ClusterMapSettings.selected(kind);
+         if(kind==SCOPE_FIRST||kind==SCOPE_SECOND)return SignalScopePage.signalIndex(TileThemeSettings.scopeSignal(kind==SCOPE_FIRST));
+@@ -235,6 +245,7 @@ final class TileSettingsPanel {
+         return kind==DIAL?TileThemeSettings.dial():kind==BACKGROUND?TileBackgrounds.indexOf(TileThemeSettings.background()):kind==NEEDLE?TileThemeSettings.needle()-1:TileThemeSettings.ticks();
+     }
+     static void select(int kind,int index) {
++        if(CarplayMenuSettings.owns(kind))return; // No dropdown or indirect trial dispatch.
+         if(ClusterMapSettings.owns(kind)){ClusterMapSettings.select(kind,index);return;}
+         if(kind==SCOPE_FIRST||kind==SCOPE_SECOND){
+             if(index>=0&&index<SignalScopePage.signalCount())TileThemeSettings.setScopeSignal(kind==SCOPE_FIRST,SignalScopePage.signalId(index));
+@@ -250,6 +261,7 @@ final class TileSettingsPanel {
+         else if(kind==NEEDLE){if(index>=0&&index<TileThemeSettings.NEEDLE_LABELS.length)TileThemeSettings.setNeedle(index+1);}else if(kind==TICKS)TileThemeSettings.setTicks(index);
+     }
+     private static String label(int kind){
++        if(CarplayMenuSettings.owns(kind))return CarplayMenuSettings.label(kind);
+         if(HmiPlusSettings.owns(kind)||HmiPlusSettings.creditInformation(kind))return HmiPlusSettings.label(kind);
+         if(VehicleSettings.owns(kind))return VehicleSettings.label(kind);
+         if(ToolboxSettings.owns(kind))return ToolboxSettings.label(kind);
+@@ -311,7 +323,7 @@ final class TileSettingsPanel {
+         WidgetModel[] original,originalOverlays;
+         ListItemTransfer originalTransfer;
+         boolean live,active;
+-        long revision=-1,clusterRevision=-1,languageRevision=-1;
++        long revision=-1,clusterRevision=-1,carplayRevision=-1,languageRevision=-1;
+         State(ViewModel view,AbstractTemplateList list,ContainerModel overlays,WidgetModel toggle,WidgetModel choice,DropDownModel popup){
+             this.view=view;this.list=list;this.overlays=overlays;this.toggle=toggle;this.choice=choice;this.popup=popup;
+             NativeExpertMenu model=null;
+@@ -359,7 +371,9 @@ final class TileSettingsPanel {
+         }
+         final OutEventAdapter backListener=new OutEventAdapter(){public void outHMIEventFired(String event){
+             if(!live||!"released".equals(event)||!categoryBack.is_visible())return;
+-            if(tileSubpage(page))showPage(ClusterSettingsNavigation.TILES);
++            if(page==ClusterSettingsNavigation.CARPLAY_DIAGNOSTICS)showPage(ClusterSettingsNavigation.CARPLAY);
++            else if(page==ClusterSettingsNavigation.CARPLAY)showPage(ClusterSettingsNavigation.CLUSTER);
++            else if(tileSubpage(page))showPage(ClusterSettingsNavigation.TILES);
+             else if(page!=ClusterSettingsNavigation.EXPERT)showPage(ClusterSettingsNavigation.HOME);
+             else if(expertMenu.back())syncExpert();
+             else closeExpert();
+@@ -382,6 +396,11 @@ final class TileSettingsPanel {
+             categoryBack.getController().removeOutEventListener(backListener);nativeBack.set_visible(backVisible);backParent.setChildren(originalBackChildren);
+         }
+         boolean visibleOnPage(int kind){
++            if(CarplayMenuSettings.owns(kind)){
++                if(kind==CarplayMenuSettings.ENTRY)return page==ClusterSettingsNavigation.CLUSTER;
++                return page==ClusterSettingsNavigation.CARPLAY?CarplayMenuSettings.config(kind):
++                    page==ClusterSettingsNavigation.CARPLAY_DIAGNOSTICS&&CarplayMenuSettings.diagnostic(kind);
++            }
+             if(kind==PICTURE&&!PerformanceExtension.enabled("PictureFrame")||
+                kind==SCOPE&&!PerformanceExtension.enabled("SignalScope")||
+                kind==LAUNCH&&!PerformanceExtension.enabled("LaunchTimer")||
+@@ -470,7 +489,7 @@ final class TileSettingsPanel {
+                 if(ToolboxSettings.information(kind))row.prepareUpdateInfo();
+                 row.control=new LocalListItemControl(1);row.setListItemControl(row.control);rows.add(row);row.sync(0);return row;
+             }
+-            if((HmiPlusSettings.owns(kind)||subjectPage(kind)>=0)&&ClusterSettingsNavigation.navigationTemplate()!=null){
++            if((CarplayMenuSettings.navigation(kind)||HmiPlusSettings.owns(kind)||subjectPage(kind)>=0)&&ClusterSettingsNavigation.navigationTemplate()!=null){
+                 NativeSettingsWidgets.copy(ClusterSettingsNavigation.navigationTemplate(),row,Collections.<WidgetModel,WidgetModel>emptyMap(),"HMIPlus_Settings_"+kind);
+                 row.set_targetId(-1000-kind);
+                 row.button=(AbstractButtonModel)NativeSettingsWidgets.find(row,"Button");row.text=(TextAreaModel)NativeSettingsWidgets.find(row,"TextLabel");
+@@ -480,7 +499,7 @@ final class TileSettingsPanel {
+             WidgetModel donor;
+             if(option)donor=optionDonor(popup);
+             else if(toggle(kind))donor=toggle;
+-            else if(kind==ClusterMapSettings.RESTART||ToolboxSettings.owns(kind)||HmiPlusSettings.owns(kind)||subjectPage(kind)>=0)donor=choice;
++            else if(CarplayMenuSettings.actionRow(kind)||kind==ClusterMapSettings.RESTART||ToolboxSettings.owns(kind)||HmiPlusSettings.owns(kind)||subjectPage(kind)>=0)donor=choice;
+             else if(ClusterPixelControl.owns(kind)){external.put(popup,popup);donor=choice;}
+             else {
+                 DropDownModel drop=dropdowns.get(kind);
+@@ -495,7 +514,7 @@ final class TileSettingsPanel {
+                 }
+                 external.put(popup,drop);donor=choice;
+             }
+-            if(kind==ClusterMapSettings.RESTART||ToolboxSettings.owns(kind)||HmiPlusSettings.owns(kind)||subjectPage(kind)>=0)NativeSettingsWidgets.copyAction(donor,row,"HMIPlus_Settings_"+kind);
++            if(CarplayMenuSettings.actionRow(kind)||kind==ClusterMapSettings.RESTART||ToolboxSettings.owns(kind)||HmiPlusSettings.owns(kind)||subjectPage(kind)>=0)NativeSettingsWidgets.copyAction(donor,row,"HMIPlus_Settings_"+kind);
+             else NativeSettingsWidgets.copy(donor,row,external,"HMIPlus_Settings_"+kind+(option?"_Option":""),kind==ClusterMapSettings.STATUS);
+             row.set_targetId(-1000-kind);
+             row.control=new LocalListItemControl(option?row.optionCount():1);row.setListItemControl(row.control);
+@@ -534,7 +553,7 @@ final class TileSettingsPanel {
+             hit.getController().addOutEventListener(row.listener);
+         }
+         void refresh(){
+-            revision=TileThemeSettings.revision();clusterRevision=ClusterMapSettings.revision();
++            revision=TileThemeSettings.revision();clusterRevision=ClusterMapSettings.revision();carplayRevision=CarplayMenuSettings.revision();
+             resetStatus=NativeTileMigration.resetStatus();
+             if(languageRevision!=HmiLanguage.revision()){
+                 languageRevision=HmiLanguage.revision();
+@@ -594,6 +613,15 @@ final class TileSettingsPanel {
+                 set_height(Math.max(INFO_MIN_HEIGHT,text.get_height()+2*INFO_PADDING));
+                 return;
+             }
++            if(CarplayMenuSettings.owns(kind)){
++                text.set_text(label(kind));
++                if(button!=null){
++                    button.set_interactive(CarplayMenuSettings.enabled(kind));
++                    if(kind==CarplayMenuSettings.ALLOW_TRIAL)button.set_activated(CarplayMenuSettings.checked(kind));
++                }
++                if(value!=null)value.set_text("");
++                return;
++            }
+             if(readOnly(kind)){text.set_text(label(kind));return;}
+             if(HmiPlusSettings.owns(kind)||subjectPage(kind)>=0){text.set_text(label(kind));if(value!=null)value.set_text("");return;}
+             if(kind==RESET_TILES){
+@@ -623,6 +651,13 @@ final class TileSettingsPanel {
+         }
+         final OutEventAdapter listener=new OutEventAdapter(){public void outHMIEventFired(String event) {
+             if(!"released".equals(event)||!is_enabled()||!is_visible()||button==null||!button.is_enabled()||!button.is_interactive())return;
++            if(CarplayMenuSettings.owns(kind)){
++                if(!state.live||!state.active||!state.visibleOnPage(kind)||!CarplayMenuSettings.enabled(kind))return;
++                if(kind==CarplayMenuSettings.ENTRY)state.showPage(ClusterSettingsNavigation.CARPLAY);
++                else if(kind==CarplayMenuSettings.DIAGNOSTICS)state.showPage(ClusterSettingsNavigation.CARPLAY_DIAGNOSTICS);
++                else {CarplayMenuSettings.action(kind);state.syncValues();}
++                return;
++            }
+             if(kind==STATE_COLOURS&&!state.visibleOnPage(kind))return;
+             if(kind==HmiPlusSettings.CREDIT_DEVELOPER){
+                 if(state.live&&state.visibleOnPage(kind))ToolboxSettings.startSsh();
