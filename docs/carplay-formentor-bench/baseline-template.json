@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "vehicle": {
+    "firmware": "1989",
+    "hmi": "H42.325.153",
+    "hmi_plus": "Beta 1",
+    "version_confirmed": false
+  },
+  "stationary": false,
+  "unmodified_normal_session": false,
+  "observations": [
+    {
+      "id": "CP01",
+      "phone": "iPhone 18 Pro",
+      "transport": "wired",
+      "ios": "",
+      "main_carplay": "not_observed",
+      "apple_maps_main": "not_observed",
+      "cockpit_instruments_normal": "not_observed",
+      "audio_controls_normal": "not_observed",
+      "normal_disconnect": "not_observed",
+      "baseline_restored": "not_observed",
+      "unexpected_anomaly": false
+    },
+    {
+      "id": "CP02",
+      "phone": "iPhone 18 Pro",
+      "transport": "wireless",
+      "ios": "",
+      "main_carplay": "not_observed",
+      "apple_maps_main": "not_observed",
+      "cockpit_instruments_normal": "not_observed",
+      "audio_controls_normal": "not_observed",
+      "normal_disconnect": "not_observed",
+      "baseline_restored": "not_observed",
+      "unexpected_anomaly": false
+    },
+    {
+      "id": "CP03",
+      "phone": "iPhone 15 Plus",
+      "transport": "wired",
+      "ios": "",
+      "main_carplay": "not_observed",
+      "apple_maps_main": "not_observed",
+      "cockpit_instruments_normal": "not_observed",
+      "audio_controls_normal": "not_observed",
+      "normal_disconnect": "not_observed",
+      "baseline_restored": "not_observed",
+      "unexpected_anomaly": false
+    },
+    {
+      "id": "CP04",
+      "phone": "iPhone 15 Plus",
+      "transport": "wireless",
+      "ios": "",
+      "main_carplay": "not_observed",
+      "apple_maps_main": "not_observed",
+      "cockpit_instruments_normal": "not_observed",
+      "audio_controls_normal": "not_observed",
+      "normal_disconnect": "not_observed",
+      "baseline_restored": "not_observed",
+      "unexpected_anomaly": false
+    }
+  ]
+}
