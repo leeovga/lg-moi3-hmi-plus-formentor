@@ -1,0 +1,222 @@
+diff --git a/AsyncRecoveryTest.java b/AsyncRecoveryTest.java
+index 9c971be..0f40d1b 100644
+--- a/AsyncRecoveryTest.java
++++ b/AsyncRecoveryTest.java
+@@ -15,6 +15,7 @@ import moi3.performance.carplaycontract.RecoveryJournal.Record;
+ /** All receiver state in these tests is invented; files are temporary fixtures. */
+ public final class AsyncRecoveryTest {
+     private static Path root;
++    private static Transport TRANSPORT;
+     private static int cases,checks;
+     private interface Checked {void run()throws Exception;}
+     private static void test(String name,Checked action)throws Exception{
+@@ -29,13 +30,13 @@ public final class AsyncRecoveryTest {
+     private static Path dir()throws IOException{return Files.createTempDirectory(root,"case-");}
+     /** Test-only transport wraps the previous unchanged synthetic manager. */
+     private static final class Backend implements Port {
+-        final SimulatedManager m;
++        final SimulatedManagerV2 m;
+         final AtomicInteger calls=new AtomicInteger();
+         volatile CountDownLatch readEntered,readRelease,submitEntered,submitRelease;
+         volatile RecoveryJournal journal;
+         boolean checkJournal,failRead;
+         Snapshot override;
+-        Backend(String epoch){m=new SimulatedManager(epoch);m.admission(SimulatedManager.good(),Source.NATIVE);}
++        Backend(String epoch){m=new SimulatedManagerV2(epoch,TRANSPORT);m.admission(SimulatedManagerV2.good(),Source.NATIVE);}
+         private static void await(CountDownLatch entered,CountDownLatch release){
+             if(entered==null)return;
+             entered.countDown();
+@@ -105,7 +106,7 @@ public final class AsyncRecoveryTest {
+         finally{ui.shutdownNow();}
+     }
+     public static void main(String[] args)throws Exception{
+-        root=Paths.get(args[0]);
++        root=Paths.get(args[0]);TRANSPORT=Transport.valueOf(args[1]);
+         test("explicit clean fixture and strict reopen",()->{
+             Path d=dir();rejected(()->RecoveryJournal.open(d));
+             try(RecoveryJournal j=RecoveryJournal.createFixture(d)){check(j.load().equals(Record.clean()),"clean");}
+@@ -176,7 +177,7 @@ public final class AsyncRecoveryTest {
+                     Future<Boolean> slow=worker.submit(f.box::pump);await(f.backend.readEntered);
+                     nonblocking(()->{
+                         check(f.box.read()!=null,"cached coherent snapshot");f.box.submit(r);
+-                        check(f.box.status()==AsyncSessionMailbox.Status.COMMAND_PENDING,"queued");
++                        check(f.box.status()==LocalStatus.COMMAND_PENDING,"queued");
+                         check(f.box.read()==null,"pending hides snapshot");
+                     });
+                     check(!f.box.pump(),"other worker rejected");
+@@ -195,7 +196,7 @@ public final class AsyncRecoveryTest {
+                     Future<Boolean> slow=worker.submit(f.box::pump);await(f.backend.submitEntered);
+                     nonblocking(()->{
+                         check(f.box.read()==null,"in-flight not live");
+-                        check(f.box.status()==AsyncSessionMailbox.Status.COMMAND_PENDING,"pending");
++                        check(f.box.status()==LocalStatus.COMMAND_PENDING,"pending");
+                         rejected(()->f.box.submit(r));
+                     });
+                     check(f.journal.load().mode==Mode.START_PENDING,"marker exists while receiver blocked");
+@@ -225,7 +226,7 @@ public final class AsyncRecoveryTest {
+         test("cache expiry and monotonic regression block dispatch",()->{
+             try(Fixture f=new Fixture()){
+                 Request r=f.request(Action.START);f.clock.addAndGet(101);
+-                check(f.box.read()==null&&f.box.status()==AsyncSessionMailbox.Status.UNAVAILABLE,"aged read");
++                check(f.box.read()==null&&f.box.status()==LocalStatus.UNAVAILABLE,"aged read");
+                 rejected(()->f.box.submit(r));f.cycle();check(f.box.read()!=null,"new read");
+                 f.clock.decrementAndGet();check(f.box.read()==null,"clock regression");
+                 rejected(()->f.box.submit(r));check(f.backend.calls.get()==0,"no backend submit");
+@@ -245,9 +246,9 @@ public final class AsyncRecoveryTest {
+         test("fresh dispatch revalidation rejects changed revision",()->{
+             try(Fixture f=new Fixture()){
+                 f.box.submit(f.request(Action.START));
+-                f.backend.m.admission(SimulatedManager.good(),Source.NATIVE);f.cycle();
++                f.backend.m.admission(SimulatedManagerV2.good(),Source.NATIVE);f.cycle();
+                 check(f.backend.calls.get()==0&&!f.journal.load().dirty(),"no dispatch or marker");
+-                check(f.box.read()==null&&f.box.status()==AsyncSessionMailbox.Status.RECOVERY_REQUIRED,"local rejection conservative");
++                check(f.box.read()==null&&f.box.status()==LocalStatus.RECOVERY_REQUIRED,"local rejection conservative");
+                 f.cycle();check(f.backend.calls.get()==0,"no retry");
+             }
+         });
+@@ -255,7 +256,7 @@ public final class AsyncRecoveryTest {
+             try(Fixture f=new Fixture()){
+                 f.box.submit(f.request(Action.START));f.box.closeUi();
+                 check(!f.box.pump()&&f.backend.calls.get()==0&&!f.journal.load().dirty(),"not claimed");
+-                check(f.box.status()==AsyncSessionMailbox.Status.CLOSED,"closed");
++                check(f.box.status()==LocalStatus.CLOSED,"closed");
+             }
+         });
+         test("close during claimed dispatch preserves marker",()->{
+@@ -269,7 +270,7 @@ public final class AsyncRecoveryTest {
+                     check(f.journal.load().dirty(),"durable intent retained");
+                     f.backend.submitRelease.countDown();inFlight.get(5,TimeUnit.SECONDS);
+                     check(f.journal.load().mode==Mode.BOUND&&f.backend.calls.get()==1,"owned after claimed start");
+-                    check(f.box.status()==AsyncSessionMailbox.Status.CLOSED,"no UI reopening");
++                    check(f.box.status()==LocalStatus.CLOSED,"no UI reopening");
+                 }finally{f.backend.submitRelease.countDown();worker.shutdownNow();}
+             }
+         });
+@@ -282,14 +283,14 @@ public final class AsyncRecoveryTest {
+                 });
+                 f.cycle();f.box.submit(f.request(Action.START));f.cycle();
+                 check(f.backend.calls.get()==0&&!f.journal.load().dirty(),"not dispatched");
+-                check(f.box.read()==null&&f.box.status()==AsyncSessionMailbox.Status.RECOVERY_REQUIRED,"blocked");
++                check(f.box.read()==null&&f.box.status()==LocalStatus.RECOVERY_REQUIRED,"blocked");
+             }
+         });
+         test("external corruption after enqueue prevents dispatch and is not reset",()->{
+             try(Fixture f=new Fixture()){
+                 f.box.submit(f.request(Action.START));Path marker=f.directory.resolve("recovery.marker");
+                 byte[] damaged=new byte[]{1,2,3};Files.write(marker,damaged);f.cycle();
+-                check(f.backend.calls.get()==0&&f.box.status()==AsyncSessionMailbox.Status.RECOVERY_REQUIRED,"no effects");
++                check(f.backend.calls.get()==0&&f.box.status()==LocalStatus.RECOVERY_REQUIRED,"no effects");
+                 check(java.util.Arrays.equals(damaged,Files.readAllBytes(marker)),"no silent rewrite");
+                 rejected(()->f.journal.load());
+             }
+@@ -311,7 +312,7 @@ public final class AsyncRecoveryTest {
+                 });
+                 f.cycle();f.box.submit(f.request(Action.START));f.cycle();
+                 check(f.backend.calls.get()==0&&f.journal.load().mode==Mode.START_PENDING,"uncertain marker");
+-                f.restart();f.cycle();check(f.box.read()==null&&f.box.status()==AsyncSessionMailbox.Status.RECOVERY_REQUIRED,"reopen dirty");
++                f.restart();f.cycle();check(f.box.read()==null&&f.box.status()==LocalStatus.RECOVERY_REQUIRED,"reopen dirty");
+                 check(f.backend.calls.get()==0,"no resend");
+             }
+         });
+@@ -319,7 +320,7 @@ public final class AsyncRecoveryTest {
+             try(Fixture f=new Fixture()){
+                 f.backend.m.loseBeforeDispatch=true;f.box.submit(f.request(Action.START));f.cycle();
+                 check(f.journal.load().mode==Mode.START_PENDING&&f.backend.m.starts==0,"pending");
+-                f.restart();f.cycle();check(f.box.read()==null&&f.box.status()==AsyncSessionMailbox.Status.RECOVERY_REQUIRED,"persisted");
++                f.restart();f.cycle();check(f.box.read()==null&&f.box.status()==LocalStatus.RECOVERY_REQUIRED,"persisted");
+                 rejected(()->f.box.submit(new Request(new RequestId("new-client",1),Action.START,f.backend.m.read())));
+                 check(f.backend.calls.get()==1,"no new send");
+                 f.backend.m.deliverDeferred();f.cycle();
+@@ -344,20 +345,20 @@ public final class AsyncRecoveryTest {
+                 check(f.box.read()!=null&&f.box.read().disposition.outcome==Outcome.REJECTED,"correlated rejection visible");
+             }
+         });
+-        test("start ACK skipped acceptance snapshot never adopts later binding",()->{
++        test("V2 explicitly bound delayed start ACK adopts only matching READY binding",()->{
+             try(Fixture f=new Fixture()){
+                 f.backend.m.loseAfterDispatch=true;f.box.submit(f.request(Action.START));f.cycle();
+                 f.backend.m.readFails=false;Binding b=f.backend.m.read().binding;f.backend.m.ready(b,1);
+-                f.cycle();check(f.journal.load().mode==Mode.START_PENDING&&f.box.read()==null,"no STARTING ACK snapshot");
++                f.cycle();check(f.journal.load().mode==Mode.BOUND&&f.box.read().phase==Phase.READY,"explicit V2 ACK binding");
+                 check(f.journal.load().floor==f.backend.m.read().revision,"persist later revision");
+                 f.backend.m.disconnected(b);f.backend.m.recovered(b);f.cycle();
+-                check(f.journal.load().dirty()&&f.backend.calls.get()==1,"unbound receipt not enough");
++                check(!f.journal.load().dirty()&&f.backend.calls.get()==1,"bound receipt verified");
+             }
+         });
+         test("restart with known active binding blocks even same manager until receipt",()->{
+             try(Fixture f=new Fixture()){
+                 Binding b=f.live();long floor=f.journal.load().floor;f.restart();f.cycle();
+-                check(f.journal.load().floor>=floor&&f.box.read()==null&&f.box.status()==AsyncSessionMailbox.Status.RECOVERY_REQUIRED,"active before restart");
++                check(f.journal.load().floor>=floor&&f.box.read()==null&&f.box.status()==LocalStatus.RECOVERY_REQUIRED,"active before restart");
+                 rejected(()->f.box.submit(new Request(new RequestId("new-ui",1),Action.STOP,f.backend.m.read())));
+                 f.backend.m.disconnected(b);f.cycle();f.backend.m.recovered(b);f.cycle();
+                 check(!f.journal.load().dirty()&&f.box.read()!=null&&f.box.read().phase==Phase.ERROR,"same binding recovery");
+@@ -377,7 +378,7 @@ public final class AsyncRecoveryTest {
+             try(Fixture f=new Fixture()){
+                 Binding b=f.live();f.backend.m.loseAfterDispatch=true;f.box.submit(f.request(Action.STOP));f.cycle();
+                 check(f.journal.load().mode==Mode.STOP_PENDING&&f.box.read()==null,"uncertain stop");
+-                f.restart();f.cycle();check(f.box.status()==AsyncSessionMailbox.Status.RECOVERY_REQUIRED,"restart blocks");
++                f.restart();f.cycle();check(f.box.status()==LocalStatus.RECOVERY_REQUIRED,"restart blocks");
+                 f.backend.m.readFails=false;f.cycle();check(f.box.read()==null&&f.journal.load().dirty(),"still restoring");
+                 f.backend.m.recovered(b);f.cycle();
+                 check(f.box.read().phase==Phase.IDLE&&!f.journal.load().dirty()&&f.backend.calls.get()==2,"restored no replay");
+@@ -396,9 +397,9 @@ public final class AsyncRecoveryTest {
+         test("old or foreign receipt cannot clear durable binding",()->{
+             for(boolean old:new boolean[]{true,false})try(Fixture f=new Fixture()){
+                 Binding b=f.live();Snapshot s=f.backend.m.read();
+-                RecoveryReceipt receipt=new RecoveryReceipt(old?b:new Binding(b.incarnation,"foreign"),old?s.revision:s.revision+1);
++                RecoveryReceipt receipt=new RecoveryReceipt(old?b:new Binding(b.incarnation,"foreign",TRANSPORT),old?s.revision:s.revision+1);
+                 f.backend.override=new Snapshot(s.incarnation,s.revision+1,Phase.IDLE,Source.NATIVE,Reason.RECOVERY_VERIFIED,
+-                    null,SimulatedManager.good(),YES,NO,NO,s.disposition,receipt);
++                    null,SimulatedManagerV2.good(),YES,NO,NO,s.disposition,receipt);
+                 f.cycle();check(f.journal.load().locked&&f.journal.load().dirty(),"bad receipt latch");
+                 f.restart();f.cycle();check(f.box.read()==null,"latch persisted");
+             }
+@@ -406,10 +407,10 @@ public final class AsyncRecoveryTest {
+         test("identity change and revision equivocation persist locked marker",()->{
+             for(boolean changeEpoch:new boolean[]{true,false})try(Fixture f=new Fixture()){
+                 f.live();Snapshot s=f.backend.m.read();
+-                if(changeEpoch){SimulatedManager other=new SimulatedManager("foreign");other.admission(SimulatedManager.good(),Source.NATIVE);f.backend.override=other.read();}
++                if(changeEpoch){SimulatedManagerV2 other=new SimulatedManagerV2("foreign",TRANSPORT);other.admission(SimulatedManagerV2.good(),Source.NATIVE);f.backend.override=other.read();}
+                 else f.backend.override=alter(s,s.revision,Phase.READY,Source.NATIVE,s.binding,YES,NO,s.disposition,null);
+                 f.cycle();check(f.journal.load().locked&&f.box.read()==null,"identity conflict");
+-                f.restart();f.cycle();check(f.box.status()==AsyncSessionMailbox.Status.RECOVERY_REQUIRED,"durable latch");
++                f.restart();f.cycle();check(f.box.status()==LocalStatus.RECOVERY_REQUIRED,"durable latch");
+             }
+         });
+         test("incomplete recovery latches across restart even with later idle label",()->{
+@@ -423,9 +424,9 @@ public final class AsyncRecoveryTest {
+         test("read failure and stale cache suppress live without clearing marker",()->{
+             try(Fixture f=new Fixture()){
+                 f.live();f.backend.failRead=true;f.cycle();
+-                check(f.box.read()==null&&f.journal.load().dirty()&&f.box.status()==AsyncSessionMailbox.Status.RECOVERY_REQUIRED,"not live");
++                check(f.box.read()==null&&f.journal.load().dirty()&&f.box.status()==LocalStatus.RECOVERY_REQUIRED,"not live");
+                 f.backend.failRead=false;f.cycle();check(f.box.read().source==Source.CARPLAY,"fresh coherent read");
+-                f.clock.addAndGet(101);check(f.box.read()==null&&f.box.status()==AsyncSessionMailbox.Status.RECOVERY_REQUIRED,"aged live");
++                f.clock.addAndGet(101);check(f.box.read()==null&&f.box.status()==LocalStatus.RECOVERY_REQUIRED,"aged live");
+             }
+         });
+         test("old immutable request replay rejected after recovery",()->{
+@@ -454,7 +455,7 @@ public final class AsyncRecoveryTest {
+                 check(Files.isRegularFile(crashDir.resolve("fixture-effect")),"synthetic dispatch marker");
+                 Backend b=new Backend("crash-manager");b.checkJournal=false;
+                 AsyncSessionMailbox box=new AsyncSessionMailbox(new DurableSessionGate(b,j.store()),()->100L,100);
+-                box.pump();check(box.read()==null&&box.status()==AsyncSessionMailbox.Status.RECOVERY_REQUIRED,"dirty restart blocked");
++                box.pump();check(box.read()==null&&box.status()==LocalStatus.RECOVERY_REQUIRED,"dirty restart blocked");
+                 check(b.calls.get()==0,"no replay after process exit");
+             }
+         });
+diff --git a/CrashProbe.java b/CrashProbe.java
+index 8fea586..e689578 100644
+--- a/CrashProbe.java
++++ b/CrashProbe.java
+@@ -9,7 +9,7 @@ public final class CrashProbe {
+     public static void main(String[] args)throws Exception{
+         Path dir=Paths.get(args[0]);Files.createDirectory(dir);
+         RecoveryJournal journal=RecoveryJournal.createFixture(dir);
+-        SimulatedManager m=new SimulatedManager("crash-manager");m.admission(SimulatedManager.good(),Source.NATIVE);
++        SimulatedManagerV2 m=new SimulatedManagerV2("crash-manager",Transport.valueOf(args[1]));m.admission(SimulatedManagerV2.good(),Source.NATIVE);
+         Port backend=new Port(){
+             public Snapshot read(){return m.read();}
+             public void submit(Request r){

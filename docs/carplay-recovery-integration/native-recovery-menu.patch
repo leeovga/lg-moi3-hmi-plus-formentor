@@ -1,0 +1,308 @@
+diff --git a/Tools/hmi-local/overlay/performance/resources/moi3/tile-runtime/i18n/en.properties b/Tools/hmi-local/overlay/performance/resources/moi3/tile-runtime/i18n/en.properties
+index f5744c0..1be3dd4 100644
+--- a/Tools/hmi-local/overlay/performance/resources/moi3/tile-runtime/i18n/en.properties
++++ b/Tools/hmi-local/overlay/performance/resources/moi3/tile-runtime/i18n/en.properties
+@@ -468,3 +468,17 @@ maps.carplay.menu.event.SUBMIT_START=Local: start submission attempted
+ maps.carplay.menu.event.SUBMIT_STOP=Local: stop submission attempted
+ maps.carplay.menu.event.CANCEL_START=Local: start confirmation cancelled
+ maps.carplay.menu.event.CANCEL_STOP=Local: stop confirmation cancelled
++
++# CarPlay offline recovery integration
++maps.carplay.menu.localValue=Local session manager: {0}
++maps.carplay.menu.transportValue=Session transport: {0}
++maps.carplay.menu.eventLocal=Local manager: {0}
++maps.carplay.menu.local.INITIALIZING=Initializing
++maps.carplay.menu.local.UNAVAILABLE=Unavailable
++maps.carplay.menu.local.AVAILABLE=Current observation
++maps.carplay.menu.local.COMMAND_PENDING=Response pending
++maps.carplay.menu.local.RECOVERY_REQUIRED=Recovery required (blocked)
++maps.carplay.menu.local.CLOSED=Closed
++maps.carplay.menu.transport.UNKNOWN=Not verified
++maps.carplay.menu.transport.WIRED=Wired
++maps.carplay.menu.transport.WIRELESS=Wireless
+diff --git a/Tools/hmi-local/overlay/performance/resources/moi3/tile-runtime/i18n/es.properties b/Tools/hmi-local/overlay/performance/resources/moi3/tile-runtime/i18n/es.properties
+index d12f37f..1266573 100644
+--- a/Tools/hmi-local/overlay/performance/resources/moi3/tile-runtime/i18n/es.properties
++++ b/Tools/hmi-local/overlay/performance/resources/moi3/tile-runtime/i18n/es.properties
+@@ -468,3 +468,17 @@ maps.carplay.menu.event.SUBMIT_START=Local: intento de solicitar inicio
+ maps.carplay.menu.event.SUBMIT_STOP=Local: intento de solicitar parada
+ maps.carplay.menu.event.CANCEL_START=Local: confirmación de inicio cancelada
+ maps.carplay.menu.event.CANCEL_STOP=Local: confirmación de parada cancelada
++
++# CarPlay offline recovery integration
++maps.carplay.menu.localValue=Gestor local de sesión: {0}
++maps.carplay.menu.transportValue=Tipo de conexión de la sesión: {0}
++maps.carplay.menu.eventLocal=Gestor local: {0}
++maps.carplay.menu.local.INITIALIZING=Inicializando
++maps.carplay.menu.local.UNAVAILABLE=No disponible
++maps.carplay.menu.local.AVAILABLE=Observación actualizada
++maps.carplay.menu.local.COMMAND_PENDING=Respuesta pendiente
++maps.carplay.menu.local.RECOVERY_REQUIRED=Recuperación requerida (bloqueado)
++maps.carplay.menu.local.CLOSED=Cerrado
++maps.carplay.menu.transport.UNKNOWN=Sin verificar
++maps.carplay.menu.transport.WIRED=Por cable
++maps.carplay.menu.transport.WIRELESS=Inalámbrica
+diff --git a/Tools/hmi-local/overlay/performance/src/moi3/performance/CarplayMenuPresenter.java b/Tools/hmi-local/overlay/performance/src/moi3/performance/CarplayMenuPresenter.java
+index 093577e..458036c 100644
+--- a/Tools/hmi-local/overlay/performance/src/moi3/performance/CarplayMenuPresenter.java
++++ b/Tools/hmi-local/overlay/performance/src/moi3/performance/CarplayMenuPresenter.java
+@@ -43,7 +43,7 @@ final class CarplayMenuPresenter {
+             &&a.preference==b.preference&&a.confirmPending==b.confirmPending
+             &&a.confirmStopPending==b.confirmStopPending&&a.requestPending==b.requestPending
+             &&a.canStart==b.canStart&&a.canStop==b.canStop&&a.canChangePreference==b.canChangePreference
+-            &&a.fresh==b.fresh&&a.ownLease==b.ownLease&&a.liveEvidence==b.liveEvidence
++            &&a.observationRevision==b.observationRevision&&a.localStatus==b.localStatus&&a.transport==b.transport&&a.fresh==b.fresh&&a.ownLease==b.ownLease&&a.liveEvidence==b.liveEvidence
+             &&a.admission.profile==b.admission.profile&&a.admission.assets==b.admission.assets
+             &&a.admission.parked==b.admission.parked&&a.admission.aaClear==b.admission.aaClear
+             &&a.admission.nativeUnowned==b.admission.nativeUnowned&&a.admission.receiptClear==b.admission.receiptClear;
+@@ -51,10 +51,12 @@ final class CarplayMenuPresenter {
+     private void update(View next){
+         if(!sameView(view,next)){
+             boolean phaseChanged=view.phase!=next.phase;
++            boolean localChanged=view.localStatus!=next.localStatus;
+             boolean confirmationLost=(view.confirmPending||view.confirmStopPending)
+                 &&!next.confirmPending&&!next.confirmStopPending;
+             view=next;revision++;
+             if(phaseChanged)record("phase."+next.phase.name());
++            if(localChanged)record("local."+next.localStatus.name());
+             if(confirmationLost)record("event.CONFIRM_CLOSED");
+         }else view=next;
+     }
+@@ -73,7 +75,7 @@ final class CarplayMenuPresenter {
+         return kind>=ALLOW_TRIAL&&kind<=DIAGNOSTICS||kind==APPS_PENDING||kind==REASON||kind==REQUEST_STATUS;
+     }
+     synchronized boolean diagnostic(int kind){
+-        return kind>=PROFILE&&kind<=RECEIPT||kind==PROFILE_STATUS||kind==FRESHNESS
++        return kind>=PROFILE&&kind<=RECEIPT||kind==PROFILE_STATUS||kind==FRESHNESS||kind==LOCAL_STATUS||kind==TRANSPORT_STATUS
+             ||kind>=EVENT_FIRST&&kind<=EVENT_LAST&&kind-EVENT_FIRST<events.size();
+     }
+     synchronized boolean enabled(int kind){
+@@ -160,11 +162,14 @@ final class CarplayMenuPresenter {
+             case VIDEO:return proof("videoValue",view.liveEvidence);
+             case RECEIPT:return proof("receiptValue",view.admission.receiptClear);
+             case FRESHNESS:return proof("freshValue",view.fresh);
++            case LOCAL_STATUS:return TileText.format(PREFIX+"localValue",text("local."+view.localStatus.name()));
++            case TRANSPORT_STATUS:return TileText.format(PREFIX+"transportValue",text("transport."+view.transport.name()));
+             default:
+                 if(kind<EVENT_FIRST||kind>EVENT_LAST)throw new IllegalArgumentException("Invalid CarPlay row");
+                 int at=events.size()-1-(kind-EVENT_FIRST);
+                 if(at<0)return "";
+                 String eventKey=events.get(at).key;
++                if(eventKey.startsWith("local."))return TileText.format(PREFIX+"eventLocal",text(eventKey));
+                 return eventKey.startsWith("phase.")?TileText.format(PREFIX+"eventPhase",text(eventKey)):text(eventKey);
+         }
+         return text(key);
+diff --git a/Tools/hmi-local/overlay/performance/src/moi3/performance/CarplayMenuSettings.java b/Tools/hmi-local/overlay/performance/src/moi3/performance/CarplayMenuSettings.java
+index 15b9d34..41d9470 100644
+--- a/Tools/hmi-local/overlay/performance/src/moi3/performance/CarplayMenuSettings.java
++++ b/Tools/hmi-local/overlay/performance/src/moi3/performance/CarplayMenuSettings.java
+@@ -13,7 +13,7 @@ final class CarplayMenuSettings {
+         RECEIVER=134, STATIONARY=135, AA=136, SURFACE=137, GATE=138, VIDEO=139,
+         RECEIPT=140, EVENT_FIRST=141, EVENT_LAST=145, APPS_PENDING=146, STOP=147,
+         CONFIRM_START=148, CANCEL_START=149, CONFIRM_STOP=150, CANCEL_STOP=151,
+-        REASON=152, REQUEST_STATUS=153, PROFILE_STATUS=154, FRESHNESS=155;
++        REASON=152, REQUEST_STATUS=153, PROFILE_STATUS=154, FRESHNESS=155, LOCAL_STATUS=156, TRANSPORT_STATUS=157;
+ 
+     private static final class UnavailablePort implements Port {
+         // This is a current assertion that the candidate has no adapter;
+@@ -26,7 +26,7 @@ final class CarplayMenuSettings {
+     private static final CarplayMenuPresenter PRESENTER=new CarplayMenuPresenter(
+         new MenuSessionBridge(new UnavailablePort(),"unavailable-ui"));
+     private CarplayMenuSettings(){}
+-    static boolean owns(int kind){return kind>=ENTRY&&kind<=FRESHNESS;}
++    static boolean owns(int kind){return kind>=ENTRY&&kind<=TRANSPORT_STATUS;}
+     static void assertDisjoint(int[] kinds){
+         for(int kind:kinds)if(owns(kind))throw new IllegalStateException("Reserved CarPlay row ID: "+kind);
+     }
+@@ -34,7 +34,7 @@ final class CarplayMenuSettings {
+         return new int[]{ALLOW_TRIAL,ACTIVATION,APPLICATION,APPS_PENDING,CONNECTION,RESTORE,
+             STATUS,ACTIVE_SOURCE,REASON,REQUEST_STATUS,START,STOP,CONFIRM_START,CANCEL_START,CONFIRM_STOP,CANCEL_STOP,
+             RESET,DIAGNOSTICS,PROFILE,PROFILE_STATUS,RESOLUTION,ASSETS,RECEIVER,STATIONARY,AA,SURFACE,GATE,VIDEO,
+-            RECEIPT,FRESHNESS,141,142,143,144,145};
++            RECEIPT,FRESHNESS,LOCAL_STATUS,TRANSPORT_STATUS,141,142,143,144,145};
+     }
+     static boolean navigation(int kind){return kind==ENTRY||kind==DIAGNOSTICS;}
+     static boolean actionRow(int kind){return navigation(kind)||kind==RESET||kind==START||kind==STOP
+diff --git a/Tools/hmi-local/overlay/performance/src/moi3/performance/carplaycontract/MenuSessionBridge.java b/Tools/hmi-local/overlay/performance/src/moi3/performance/carplaycontract/MenuSessionBridge.java
+index 5b88764..22b9434 100644
+--- a/Tools/hmi-local/overlay/performance/src/moi3/performance/carplaycontract/MenuSessionBridge.java
++++ b/Tools/hmi-local/overlay/performance/src/moi3/performance/carplaycontract/MenuSessionBridge.java
+@@ -11,14 +11,17 @@ public final class MenuSessionBridge {
+         public final Reason reason;
+         public final Admission admission;
+         public final Proof fresh, ownLease, liveEvidence;
++        public final LocalStatus localStatus;
++        public final Transport transport;
++        public final long observationRevision; // internal row invalidation only, not a displayed identifier
+         public final boolean preference, confirmPending, confirmStopPending, requestPending, canStart, canStop, canChangePreference;
+         private View(Phase phase,Source source,Reason reason,Admission admission,boolean pref,
+                      boolean confirm,boolean confirmStop,boolean pending,boolean start,boolean stop,boolean change,
+-                     Proof fresh,Proof ownLease,Proof liveEvidence) {
++                     Proof fresh,Proof ownLease,Proof liveEvidence,LocalStatus localStatus,Transport transport,long observationRevision) {
+             this.phase=phase;this.source=source;this.reason=reason;this.admission=admission;
+             preference=pref;confirmPending=confirm;confirmStopPending=confirmStop;requestPending=pending;canStart=start;
+             canStop=stop;canChangePreference=change;
+-            this.fresh=fresh;this.ownLease=ownLease;this.liveEvidence=liveEvidence;
++            this.fresh=fresh;this.ownLease=ownLease;this.liveEvidence=liveEvidence;this.localStatus=localStatus;this.transport=transport;this.observationRevision=observationRevision;
+         }
+     }
+     private final Port port;
+@@ -28,6 +31,7 @@ public final class MenuSessionBridge {
+     private Request pending;
+     private boolean preference, fresh, poisoned;
+     private long serial;
++    private LocalStatus localStatus=LocalStatus.UNAVAILABLE;
+     public MenuSessionBridge(Port port,String clientIncarnation) {
+         this.port=Objects.requireNonNull(port);
+         this.client=new RequestId(clientIncarnation,1).client; // identity validation only
+@@ -36,12 +40,19 @@ public final class MenuSessionBridge {
+         return pending!=null||last!=null&&(active(last.phase)||last.phase==Phase.RESTORING||last.phase==Phase.RECOVERY_REQUIRED);
+     }
+     private void invalidate(boolean identityConflict) {
+-        clearConfirmation();fresh=false;if(identityConflict)poisoned=true;
++        clearConfirmation();fresh=false;if(identityConflict){poisoned=true;localStatus=LocalStatus.RECOVERY_REQUIRED;}
+     }
+     public synchronized View refresh() {
+         if(poisoned)return view();
+         Snapshot s;
+-        try{s=port.read();}catch(RuntimeException failure){invalidate(false);return view();}
++        try{
++            if(port instanceof LocalPort){
++                LocalObservation observation=((LocalPort)port).observeLocal();
++                localStatus=observation.status;s=observation.snapshot;
++            }else{
++                s=port.read();localStatus=s!=null&&s.fresh==Proof.YES&&s.phase!=Phase.UNAVAILABLE?LocalStatus.AVAILABLE:LocalStatus.UNAVAILABLE;
++            }
++        }catch(RuntimeException failure){localStatus=LocalStatus.UNAVAILABLE;invalidate(false);return view();}
+         if(s==null||s.fresh!=Proof.YES){invalidate(false);return view();}
+         if(last!=null){
+             if(!last.incarnation.equals(s.incarnation)||s.revision<last.revision
+@@ -57,7 +68,8 @@ public final class MenuSessionBridge {
+             if(last.binding!=null&&s.binding==null&&(
+                 s.recovered==null||!last.binding.equals(s.recovered.binding)
+                 ||s.recovered.revision<=last.revision
+-                ||s.phase!=Phase.IDLE&&s.phase!=Phase.ERROR)){
++                ||s.phase!=Phase.IDLE&&s.phase!=Phase.ERROR
++                ||s.source!=Source.NATIVE||s.ownLease!=Proof.NO||s.admission.nativeUnowned!=Proof.YES||s.admission.receiptClear!=Proof.YES)){
+                 invalidate(true);return view();
+             }
+             // A live/active session may not silently change its binding.
+@@ -67,7 +79,13 @@ public final class MenuSessionBridge {
+         }
+         if(confirmation!=null&&!confirmation.same(s))clearConfirmation();
+         if(pending!=null&&s.disposition!=null&&pending.id.equals(s.disposition.id)){
+-            if(s.disposition.action!=pending.action||s.disposition.revision<=pending.expectedRevision){
++            Disposition d=s.disposition;
++            boolean wrongBinding=pending.action==Action.STOP&&!pending.binding.equals(d.binding)
++                ||pending.action==Action.START&&d.outcome==Outcome.ACCEPTED&&(
++                    d.binding==null||!(d.binding.equals(s.binding)||s.binding==null&&s.recovered!=null
++                        &&d.binding.equals(s.recovered.binding)&&s.recovered.revision>d.revision&&(s.phase==Phase.IDLE||s.phase==Phase.ERROR)&&s.source==Source.NATIVE
++                        &&s.ownLease==Proof.NO&&s.admission.nativeUnowned==Proof.YES&&s.admission.receiptClear==Proof.YES));
++            if(d.action!=pending.action||d.revision<=pending.expectedRevision||wrongBinding){
+                 invalidate(true);return view();
+             }
+             pending=null;
+@@ -77,16 +95,17 @@ public final class MenuSessionBridge {
+     }
+     public synchronized View view() {
+         if(!fresh||poisoned||pending!=null){
+-            boolean uncertain=risky();
++            boolean uncertain=risky()||poisoned||localStatus==LocalStatus.RECOVERY_REQUIRED||localStatus==LocalStatus.COMMAND_PENDING;
+             return new View(uncertain?Phase.RECOVERY_REQUIRED:Phase.UNAVAILABLE,Source.UNKNOWN,
+-                pending!=null?Reason.RESPONSE_UNKNOWN:poisoned?Reason.IDENTITY_CHANGED:Reason.PORT_UNAVAILABLE,
+-                Admission.unknown(),preference,false,false,pending!=null,false,false,!uncertain&&!poisoned,
+-                Proof.UNKNOWN,Proof.UNKNOWN,Proof.UNKNOWN);
++                pending!=null||localStatus==LocalStatus.COMMAND_PENDING?Reason.RESPONSE_UNKNOWN:poisoned?Reason.IDENTITY_CHANGED:
++                localStatus==LocalStatus.RECOVERY_REQUIRED?Reason.RECOVERY_UNVERIFIED:Reason.PORT_UNAVAILABLE,
++                Admission.unknown(),preference,false,false,pending!=null||localStatus==LocalStatus.COMMAND_PENDING,false,false,!uncertain&&!poisoned&&localStatus==LocalStatus.UNAVAILABLE,
++                Proof.UNKNOWN,Proof.UNKNOWN,Proof.UNKNOWN,localStatus,Transport.UNKNOWN,-1);
+         }
+         boolean change=!active(last.phase)&&last.phase!=Phase.RESTORING&&last.phase!=Phase.RECOVERY_REQUIRED;
+         return new View(last.phase,last.source,last.reason,last.admission,preference,
+             confirmationAction==Action.START,confirmationAction==Action.STOP,false,
+-            preference&&last.startAllowed(),last.stopAllowed(),change,last.fresh,last.ownLease,last.liveEvidence);
++            preference&&last.startAllowed(),last.stopAllowed(),change,last.fresh,last.ownLease,last.liveEvidence,localStatus,last.binding==null?Transport.UNKNOWN:last.binding.transport,last.revision);
+     }
+     public synchronized boolean setPreference(boolean next) {
+         refresh();if(!view().canChangePreference)return false;
+diff --git a/Tools/hmi-local/overlay/performance/src/moi3/performance/carplaycontract/SessionContract.java b/Tools/hmi-local/overlay/performance/src/moi3/performance/carplaycontract/SessionContract.java
+index cd6b1dd..d82691f 100644
+--- a/Tools/hmi-local/overlay/performance/src/moi3/performance/carplaycontract/SessionContract.java
++++ b/Tools/hmi-local/overlay/performance/src/moi3/performance/carplaycontract/SessionContract.java
+@@ -17,6 +17,10 @@ public final class SessionContract {
+         RECOVERY_VERIFIED, RECOVERY_UNVERIFIED, IDENTITY_CHANGED, RESPONSE_UNKNOWN, PORT_UNAVAILABLE }
+     public enum Action { START, STOP }
+     public enum Outcome { ACCEPTED, REJECTED }
++    /** Transport belongs to the manager-issued binding; never guessed by UI. */
++    public enum Transport { UNKNOWN, WIRED, WIRELESS }
++    /** Local observation only; not a new receiver state or native proof. */
++    public enum LocalStatus { INITIALIZING, UNAVAILABLE, AVAILABLE, COMMAND_PENDING, RECOVERY_REQUIRED, CLOSED }
+     public static boolean active(Phase p) {
+         return p==Phase.STARTING||p==Phase.READY||p==Phase.LIVE;
+     }
+@@ -63,25 +67,31 @@ public final class SessionContract {
+     /** The manager owns the mapping to the verified boot/surface/receiver lease. */
+     public static final class Binding {
+         public final String incarnation, session;
+-        public Binding(String incarnation,String session) {this.incarnation=token(incarnation);this.session=token(session);}
++        public final Transport transport;
++        public Binding(String incarnation,String session,Transport transport) {
++            this.incarnation=token(incarnation);this.session=token(session);
++            this.transport=Objects.requireNonNull(transport);require(transport!=Transport.UNKNOWN,"binding transport unknown");
++        }
+         @Override public boolean equals(Object other) {
+             if(!(other instanceof Binding))return false;
+-            Binding b=(Binding)other;return incarnation.equals(b.incarnation)&&session.equals(b.session);
++            Binding b=(Binding)other;return incarnation.equals(b.incarnation)&&session.equals(b.session)&&transport==b.transport;
+         }
+-        @Override public int hashCode(){return Objects.hash(incarnation,session);}
++        @Override public int hashCode(){return Objects.hash(incarnation,session,transport);}
+     }
+     public static final class Disposition {
+         public final RequestId id;
+         public final Action action;
+         public final Outcome outcome;
+         public final long revision;
+-        public Disposition(RequestId id,Action action,Outcome outcome,long revision) {
++        public final Binding binding;
++        public Disposition(RequestId id,Action action,Outcome outcome,long revision,Binding binding) {
+             this.id=Objects.requireNonNull(id);this.action=Objects.requireNonNull(action);
+             this.outcome=Objects.requireNonNull(outcome);require(revision>0,"invalid disposition revision");
+-            this.revision=revision;
++            this.revision=revision;this.binding=binding;
++            require((action==Action.START&&outcome==Outcome.REJECTED)==(binding==null),"invalid disposition binding");
+         }
+         boolean same(Disposition d) {
+-            return d!=null&&id.equals(d.id)&&action==d.action&&outcome==d.outcome&&revision==d.revision;
++            return d!=null&&id.equals(d.id)&&action==d.action&&outcome==d.outcome&&revision==d.revision&&Objects.equals(binding,d.binding);
+         }
+     }
+     /** Correlated completed restoration, not a bare state label. The manager
+@@ -129,6 +139,7 @@ public final class SessionContract {
+             require(phase!=Phase.READY||source==Source.NATIVE&&fresh==Proof.YES&&ownLease==Proof.YES,"ready not proven");
+             require(phase!=Phase.RESTORING&&phase!=Phase.RECOVERY_REQUIRED||source==Source.UNKNOWN,"unknown restoration source");
+             require(disposition==null||disposition.revision<=revision,"future disposition");
++            require(disposition==null||disposition.binding==null||incarnation.equals(disposition.binding.incarnation),"foreign disposition binding");
+             require(recovered==null||incarnation.equals(recovered.binding.incarnation)&&recovered.revision<=revision,
+                 "foreign or future recovery receipt");
+         }
+@@ -173,6 +184,19 @@ public final class SessionContract {
+      * No retry by the UI. Implementors must scope IDs to non-repeating
+      * incarnations and retain unresolved dispositions until reconciled.
+      */
++    /** One atomic UI observation; status is not a fabricated manager snapshot. */
++    public static final class LocalObservation {
++        public final LocalStatus status;
++        public final Snapshot snapshot;
++        public LocalObservation(LocalStatus status,Snapshot snapshot) {
++            this.status=Objects.requireNonNull(status);this.snapshot=snapshot;
++            require((status==LocalStatus.AVAILABLE)==(snapshot!=null),"incoherent local observation");
++            require(snapshot==null||snapshot.fresh==Proof.YES,"stale local observation");
++        }
++    }
++    public interface LocalPort extends Port {
++        LocalObservation observeLocal();
++    }
+     public interface Port {
+         Snapshot read();
+         void submit(Request request);
