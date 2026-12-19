@@ -1,0 +1,880 @@
+diff --git a/Tools/hmi-local/overlay/performance/resources/moi3/tile-runtime/i18n/en.properties b/Tools/hmi-local/overlay/performance/resources/moi3/tile-runtime/i18n/en.properties
+index 709daa8..f5744c0 100644
+--- a/Tools/hmi-local/overlay/performance/resources/moi3/tile-runtime/i18n/en.properties
++++ b/Tools/hmi-local/overlay/performance/resources/moi3/tile-runtime/i18n/en.properties
+@@ -407,3 +407,64 @@ maps.carplay.menu.event.INIT=Local: menu initialized
+ maps.carplay.menu.event.PREF_ON=Local: preference enabled
+ maps.carplay.menu.event.PREF_OFF=Local: preference disabled
+ maps.carplay.menu.event.PREF_RESET=Local: preference reset
++
++# Snapshot-driven CarPlay menu candidate
++maps.carplay.menu.statusValue=Status: {0}
++maps.carplay.menu.sourceValue=Active source: {0}
++maps.carplay.menu.reasonValue=Reason: {0}
++maps.carplay.menu.start=Request start
++maps.carplay.menu.stop=Request stop
++maps.carplay.menu.stopBlocked=Stop: blocked
++maps.carplay.menu.confirmStart=Confirm start
++maps.carplay.menu.confirmStop=Confirm stop
++maps.carplay.menu.cancel=Cancel confirmation
++maps.carplay.menu.requestPending=Request: response unconfirmed
++maps.carplay.menu.requestConfirm=Request: confirm manually
++maps.carplay.menu.requestNone=No request pending
++maps.carplay.menu.phase.UNAVAILABLE=Unavailable
++maps.carplay.menu.phase.IDLE=Idle
++maps.carplay.menu.phase.STARTING=Starting
++maps.carplay.menu.phase.READY=Ready
++maps.carplay.menu.phase.LIVE=Live
++maps.carplay.menu.phase.RESTORING=Restoring
++maps.carplay.menu.phase.ERROR=Error (restored)
++maps.carplay.menu.phase.RECOVERY_REQUIRED=Recovery required
++maps.carplay.menu.source.UNKNOWN=Unverified
++maps.carplay.menu.source.NATIVE=Original navigation
++maps.carplay.menu.source.ANDROID_AUTO=Android Auto
++maps.carplay.menu.source.CARPLAY=CarPlay
++maps.carplay.menu.reason.ASSETS_PENDING=USB67 pending
++maps.carplay.menu.reason.ADMISSION_BLOCKED=Admission blocked
++maps.carplay.menu.reason.IDLE=No session
++maps.carplay.menu.reason.START_REQUESTED=Start requested
++maps.carplay.menu.reason.CHANNEL_READY=Channel ready
++maps.carplay.menu.reason.LIVE_VERIFIED=Presentation verified
++maps.carplay.menu.reason.STOP_REQUESTED=Stop requested
++maps.carplay.menu.reason.DISCONNECTED=Disconnected
++maps.carplay.menu.reason.EVIDENCE_LOST=Evidence lost
++maps.carplay.menu.reason.TIMEOUT=Timeout
++maps.carplay.menu.reason.RECOVERY_VERIFIED=Recovery verified
++maps.carplay.menu.reason.RECOVERY_UNVERIFIED=Recovery unverified
++maps.carplay.menu.reason.IDENTITY_CHANGED=Identity or revision conflict
++maps.carplay.menu.reason.RESPONSE_UNKNOWN=Response unknown
++maps.carplay.menu.reason.PORT_UNAVAILABLE=Manager unavailable
++maps.carplay.menu.proof.UNKNOWN=Unknown
++maps.carplay.menu.proof.NO=No
++maps.carplay.menu.proof.YES=Yes
++maps.carplay.menu.profileValue=Exact profile verified: {0}
++maps.carplay.menu.assetsValue=Authorized assets verified: {0}
++maps.carplay.menu.receiverValue=Own receiver lease: {0}
++maps.carplay.menu.stationaryValue=Stationary verified: {0}
++maps.carplay.menu.aaValue=Android Auto clear: {0}
++maps.carplay.menu.surfaceValue=Native surface unowned: {0}
++maps.carplay.menu.videoValue=Live video verified: {0}
++maps.carplay.menu.receiptValue=Recovery receipt clear: {0}
++maps.carplay.menu.freshValue=Manager snapshot current: {0}
++maps.carplay.menu.eventPhase=Local: state {0}
++maps.carplay.menu.event.CONFIRM_CLOSED=Local: confirmation closed
++maps.carplay.menu.event.ASK_START=Local: start confirmation opened
++maps.carplay.menu.event.ASK_STOP=Local: stop confirmation opened
++maps.carplay.menu.event.SUBMIT_START=Local: start submission attempted
++maps.carplay.menu.event.SUBMIT_STOP=Local: stop submission attempted
++maps.carplay.menu.event.CANCEL_START=Local: start confirmation cancelled
++maps.carplay.menu.event.CANCEL_STOP=Local: stop confirmation cancelled
+diff --git a/Tools/hmi-local/overlay/performance/resources/moi3/tile-runtime/i18n/es.properties b/Tools/hmi-local/overlay/performance/resources/moi3/tile-runtime/i18n/es.properties
+index 4541a8c..d12f37f 100644
+--- a/Tools/hmi-local/overlay/performance/resources/moi3/tile-runtime/i18n/es.properties
++++ b/Tools/hmi-local/overlay/performance/resources/moi3/tile-runtime/i18n/es.properties
+@@ -407,3 +407,64 @@ maps.carplay.menu.event.INIT=Local: menú inicializado
+ maps.carplay.menu.event.PREF_ON=Local: preferencia activada
+ maps.carplay.menu.event.PREF_OFF=Local: preferencia desactivada
+ maps.carplay.menu.event.PREF_RESET=Local: preferencia restablecida
++
++# Snapshot-driven CarPlay menu candidate
++maps.carplay.menu.statusValue=Estado: {0}
++maps.carplay.menu.sourceValue=Fuente activa: {0}
++maps.carplay.menu.reasonValue=Motivo: {0}
++maps.carplay.menu.start=Solicitar inicio
++maps.carplay.menu.stop=Solicitar parada
++maps.carplay.menu.stopBlocked=Parada: bloqueada
++maps.carplay.menu.confirmStart=Confirmar inicio
++maps.carplay.menu.confirmStop=Confirmar parada
++maps.carplay.menu.cancel=Cancelar confirmación
++maps.carplay.menu.requestPending=Solicitud: respuesta sin confirmar
++maps.carplay.menu.requestConfirm=Solicitud: confirmar manualmente
++maps.carplay.menu.requestNone=Sin solicitud pendiente
++maps.carplay.menu.phase.UNAVAILABLE=No disponible
++maps.carplay.menu.phase.IDLE=Sin sesión
++maps.carplay.menu.phase.STARTING=Iniciando
++maps.carplay.menu.phase.READY=Preparado
++maps.carplay.menu.phase.LIVE=Activo
++maps.carplay.menu.phase.RESTORING=Restaurando
++maps.carplay.menu.phase.ERROR=Error (restaurado)
++maps.carplay.menu.phase.RECOVERY_REQUIRED=Recuperación requerida
++maps.carplay.menu.source.UNKNOWN=Sin verificar
++maps.carplay.menu.source.NATIVE=Navegación original
++maps.carplay.menu.source.ANDROID_AUTO=Android Auto
++maps.carplay.menu.source.CARPLAY=CarPlay
++maps.carplay.menu.reason.ASSETS_PENDING=USB67 pendiente
++maps.carplay.menu.reason.ADMISSION_BLOCKED=Admisión bloqueada
++maps.carplay.menu.reason.IDLE=Sin sesión
++maps.carplay.menu.reason.START_REQUESTED=Inicio solicitado
++maps.carplay.menu.reason.CHANNEL_READY=Canal preparado
++maps.carplay.menu.reason.LIVE_VERIFIED=Presentación verificada
++maps.carplay.menu.reason.STOP_REQUESTED=Parada solicitada
++maps.carplay.menu.reason.DISCONNECTED=Desconectado
++maps.carplay.menu.reason.EVIDENCE_LOST=Evidencia perdida
++maps.carplay.menu.reason.TIMEOUT=Tiempo de espera agotado
++maps.carplay.menu.reason.RECOVERY_VERIFIED=Recuperación verificada
++maps.carplay.menu.reason.RECOVERY_UNVERIFIED=Recuperación sin verificar
++maps.carplay.menu.reason.IDENTITY_CHANGED=Conflicto de identidad o revisión
++maps.carplay.menu.reason.RESPONSE_UNKNOWN=Respuesta desconocida
++maps.carplay.menu.reason.PORT_UNAVAILABLE=Gestor no disponible
++maps.carplay.menu.proof.UNKNOWN=Sin verificar
++maps.carplay.menu.proof.NO=No
++maps.carplay.menu.proof.YES=Sí
++maps.carplay.menu.profileValue=Perfil exacto verificado: {0}
++maps.carplay.menu.assetsValue=Activos autorizados verificados: {0}
++maps.carplay.menu.receiverValue=Receptor propio confirmado: {0}
++maps.carplay.menu.stationaryValue=Vehículo detenido confirmado: {0}
++maps.carplay.menu.aaValue=Android Auto libre: {0}
++maps.carplay.menu.surfaceValue=Superficie nativa libre: {0}
++maps.carplay.menu.videoValue=Vídeo vigente verificado: {0}
++maps.carplay.menu.receiptValue=Recibo de recuperación libre: {0}
++maps.carplay.menu.freshValue=Lectura actual del gestor: {0}
++maps.carplay.menu.eventPhase=Local: estado {0}
++maps.carplay.menu.event.CONFIRM_CLOSED=Local: confirmación cerrada
++maps.carplay.menu.event.ASK_START=Local: confirmación de inicio abierta
++maps.carplay.menu.event.ASK_STOP=Local: confirmación de parada abierta
++maps.carplay.menu.event.SUBMIT_START=Local: intento de solicitar inicio
++maps.carplay.menu.event.SUBMIT_STOP=Local: intento de solicitar parada
++maps.carplay.menu.event.CANCEL_START=Local: confirmación de inicio cancelada
++maps.carplay.menu.event.CANCEL_STOP=Local: confirmación de parada cancelada
+diff --git a/Tools/hmi-local/overlay/performance/src/moi3/performance/CarplayMenuPresenter.java b/Tools/hmi-local/overlay/performance/src/moi3/performance/CarplayMenuPresenter.java
+new file mode 100644
+index 0000000..093577e
+--- /dev/null
++++ b/Tools/hmi-local/overlay/performance/src/moi3/performance/CarplayMenuPresenter.java
+@@ -0,0 +1,172 @@
++package moi3.performance;
++
++import java.util.ArrayList;
++import java.util.List;
++import moi3.performance.carplaycontract.MenuSessionBridge;
++import moi3.performance.carplaycontract.MenuSessionBridge.View;
++import static moi3.performance.carplaycontract.SessionContract.*;
++import static moi3.performance.CarplayMenuSettings.*;
++
++/**
++ * Pure presentation binding. The injected bridge is exclusively for isolated
++ * tests or a future reviewed non-blocking port. No native calls or persistence.
++ */
++final class CarplayMenuPresenter {
++    private static final String PREFIX="maps.carplay.menu.";
++    private static final int MAX_EVENTS=30;
++    private static final class Event {
++        final String key;
++        Event(String key){this.key=key;}
++    }
++    static final class RowProjection {
++        final String label;
++        final boolean enabled,checked;
++        final long revision;
++        RowProjection(String label,boolean enabled,boolean checked,long revision){
++            this.label=label;this.enabled=enabled;this.checked=checked;this.revision=revision;
++        }
++    }
++    private final MenuSessionBridge bridge;
++    private final List<Event> events=new ArrayList<Event>(MAX_EVENTS);
++    private View view;
++    private long revision;
++
++    CarplayMenuPresenter(MenuSessionBridge bridge){
++        this.bridge=java.util.Objects.requireNonNull(bridge);
++        view=bridge.view();
++        record("event.INIT");
++        refresh();
++    }
++    private static String text(String key){return TileText.text(PREFIX+key);}
++    private static boolean sameView(View a,View b) {
++        return a.phase==b.phase&&a.source==b.source&&a.reason==b.reason
++            &&a.preference==b.preference&&a.confirmPending==b.confirmPending
++            &&a.confirmStopPending==b.confirmStopPending&&a.requestPending==b.requestPending
++            &&a.canStart==b.canStart&&a.canStop==b.canStop&&a.canChangePreference==b.canChangePreference
++            &&a.fresh==b.fresh&&a.ownLease==b.ownLease&&a.liveEvidence==b.liveEvidence
++            &&a.admission.profile==b.admission.profile&&a.admission.assets==b.admission.assets
++            &&a.admission.parked==b.admission.parked&&a.admission.aaClear==b.admission.aaClear
++            &&a.admission.nativeUnowned==b.admission.nativeUnowned&&a.admission.receiptClear==b.admission.receiptClear;
++    }
++    private void update(View next){
++        if(!sameView(view,next)){
++            boolean phaseChanged=view.phase!=next.phase;
++            boolean confirmationLost=(view.confirmPending||view.confirmStopPending)
++                &&!next.confirmPending&&!next.confirmStopPending;
++            view=next;revision++;
++            if(phaseChanged)record("phase."+next.phase.name());
++            if(confirmationLost)record("event.CONFIRM_CLOSED");
++        }else view=next;
++    }
++    synchronized void refresh(){update(bridge.refresh());}
++    synchronized long revision(){return revision;}
++    synchronized int eventCount(){return events.size();}
++    private void record(String key){
++        if(events.size()==MAX_EVENTS)events.remove(0);
++        events.add(new Event(key));revision++;
++    }
++    synchronized boolean config(int kind){
++        if(kind==START)return !active(view.phase)&&view.phase!=Phase.RESTORING;
++        if(kind==STOP)return active(view.phase);
++        if(kind==CONFIRM_START||kind==CANCEL_START)return view.confirmPending;
++        if(kind==CONFIRM_STOP||kind==CANCEL_STOP)return view.confirmStopPending;
++        return kind>=ALLOW_TRIAL&&kind<=DIAGNOSTICS||kind==APPS_PENDING||kind==REASON||kind==REQUEST_STATUS;
++    }
++    synchronized boolean diagnostic(int kind){
++        return kind>=PROFILE&&kind<=RECEIPT||kind==PROFILE_STATUS||kind==FRESHNESS
++            ||kind>=EVENT_FIRST&&kind<=EVENT_LAST&&kind-EVENT_FIRST<events.size();
++    }
++    synchronized boolean enabled(int kind){
++        if(navigation(kind))return true;
++        if(kind==ALLOW_TRIAL)return view.canChangePreference&&!view.confirmPending&&!view.confirmStopPending;
++        if(kind==RESET)return view.canChangePreference&&view.preference&&!view.confirmPending&&!view.confirmStopPending;
++        if(kind==START)return view.canStart&&!view.confirmPending&&!view.confirmStopPending;
++        if(kind==STOP)return view.canStop&&!view.confirmPending&&!view.confirmStopPending;
++        if(kind==CONFIRM_START||kind==CANCEL_START)return view.confirmPending;
++        if(kind==CONFIRM_STOP||kind==CANCEL_STOP)return view.confirmStopPending;
++        return false;
++    }
++    synchronized boolean checked(int kind){return kind==ALLOW_TRIAL&&view.preference;}
++    synchronized boolean action(int kind,long renderedRevision){
++        // Compare with the last projected revision AFTER reading the port.
++        // Confirmations also bind to the manager's exact immutable snapshot.
++        refresh();
++        if(renderedRevision!=revision||!enabled(kind)||!config(kind)||navigation(kind))return false;
++        boolean accepted=false;
++        String event=null;
++        switch(kind){
++            case ALLOW_TRIAL:
++                accepted=bridge.setPreference(!view.preference);
++                if(accepted)event=view.preference?"event.PREF_OFF":"event.PREF_ON";
++                break;
++            case RESET:
++                accepted=bridge.setPreference(false);
++                if(accepted)event="event.PREF_RESET";
++                break;
++            case START:accepted=bridge.askStart();if(accepted)event="event.ASK_START";break;
++            case STOP:accepted=bridge.askStop();if(accepted)event="event.ASK_STOP";break;
++            case CONFIRM_START:accepted=bridge.confirmStart();if(accepted)event="event.SUBMIT_START";break;
++            case CONFIRM_STOP:accepted=bridge.confirmStop();if(accepted)event="event.SUBMIT_STOP";break;
++            case CANCEL_START:bridge.cancelStart();accepted=true;event="event.CANCEL_START";break;
++            case CANCEL_STOP:bridge.cancelStop();accepted=true;event="event.CANCEL_STOP";break;
++            default:return false;
++        }
++        update(bridge.view());
++        if(event!=null)record(event);
++        return accepted;
++    }
++    synchronized void leave(){
++        // Closing the UI does not cancel an in-flight command, clear a
++        // receipt or change manager ownership.
++        bridge.cancelConfirmations();
++        update(bridge.view());
++    }
++    private String proof(String key,Proof value){
++        return TileText.format(PREFIX+key,text("proof."+value.name()));
++    }
++    synchronized RowProjection project(int kind){
++        return new RowProjection(label(kind),enabled(kind),checked(kind),revision);
++    }
++    synchronized String label(int kind){
++        String key;
++        switch(kind){
++            case ENTRY:key="title";break;
++            case ALLOW_TRIAL:key="allow";break;
++            case ACTIVATION:key="activation";break;
++            case APPLICATION:key="application";break;
++            case APPS_PENDING:key="appsPending";break;
++            case CONNECTION:key="connection";break;
++            case RESTORE:key="restore";break;
++            case STATUS:return TileText.format(PREFIX+"statusValue",text("phase."+view.phase.name()));
++            case ACTIVE_SOURCE:return TileText.format(PREFIX+"sourceValue",text("source."+view.source.name()));
++            case START:key=view.canStart&&!view.confirmPending?"start":"startBlocked";break;
++            case STOP:key=view.canStop&&!view.confirmStopPending?"stop":"stopBlocked";break;
++            case CONFIRM_START:key="confirmStart";break;
++            case CONFIRM_STOP:key="confirmStop";break;
++            case CANCEL_START:case CANCEL_STOP:key="cancel";break;
++            case RESET:key="reset";break;
++            case DIAGNOSTICS:key="diagnostics";break;
++            case REASON:return TileText.format(PREFIX+"reasonValue",text("reason."+view.reason.name()));
++            case REQUEST_STATUS:key=view.requestPending?"requestPending":view.confirmPending||view.confirmStopPending?"requestConfirm":"requestNone";break;
++            case PROFILE:key="profile";break;
++            case PROFILE_STATUS:return proof("profileValue",view.admission.profile);
++            case RESOLUTION:key="resolution";break;
++            case ASSETS:return proof("assetsValue",view.admission.assets);
++            case RECEIVER:return proof("receiverValue",view.ownLease);
++            case STATIONARY:return proof("stationaryValue",view.admission.parked);
++            case AA:return proof("aaValue",view.admission.aaClear);
++            case SURFACE:return proof("surfaceValue",view.admission.nativeUnowned);
++            case GATE:key="gate";break; // no independent gate field in View
++            case VIDEO:return proof("videoValue",view.liveEvidence);
++            case RECEIPT:return proof("receiptValue",view.admission.receiptClear);
++            case FRESHNESS:return proof("freshValue",view.fresh);
++            default:
++                if(kind<EVENT_FIRST||kind>EVENT_LAST)throw new IllegalArgumentException("Invalid CarPlay row");
++                int at=events.size()-1-(kind-EVENT_FIRST);
++                if(at<0)return "";
++                String eventKey=events.get(at).key;
++                return eventKey.startsWith("phase.")?TileText.format(PREFIX+"eventPhase",text(eventKey)):text(eventKey);
++        }
++        return text(key);
++    }
++}
+diff --git a/Tools/hmi-local/overlay/performance/src/moi3/performance/CarplayMenuSettings.java b/Tools/hmi-local/overlay/performance/src/moi3/performance/CarplayMenuSettings.java
+index 6c6a96f..15b9d34 100644
+--- a/Tools/hmi-local/overlay/performance/src/moi3/performance/CarplayMenuSettings.java
++++ b/Tools/hmi-local/overlay/performance/src/moi3/performance/CarplayMenuSettings.java
+@@ -1,86 +1,55 @@
+ package moi3.performance;
+ 
+-import java.util.ArrayList;
+-import java.util.List;
++import moi3.performance.carplaycontract.MenuSessionBridge;
++import static moi3.performance.carplaycontract.SessionContract.*;
+ 
+-/** Isolated presentation only. No receptor, native commands, files or persisted trial consent.
+- *  This candidate intentionally never transitions out of Unavailable.
++/** Static native row facade. The only installed candidate port is inert.
++ * No injection path, fixture, native I/O or activation in the runtime patch.
+  */
+ final class CarplayMenuSettings {
+     static final int ENTRY=120, ALLOW_TRIAL=121, ACTIVATION=122, APPLICATION=123,
+         CONNECTION=124, RESTORE=125, STATUS=126, ACTIVE_SOURCE=127, START=128,
+         RESET=129, DIAGNOSTICS=130, PROFILE=131, RESOLUTION=132, ASSETS=133,
+         RECEIVER=134, STATIONARY=135, AA=136, SURFACE=137, GATE=138, VIDEO=139,
+-        RECEIPT=140, EVENT_FIRST=141, EVENT_LAST=145, APPS_PENDING=146;
+-    private static final String PREFIX="maps.carplay.menu.";
+-    private static final int MAX_EVENTS=30;
+-    private enum Event { INIT, PREF_ON, PREF_OFF, PREF_RESET }
+-    private static final List<Event> events=new ArrayList<Event>(MAX_EVENTS);
+-    private static boolean allowTrial;
+-    private static long revision;
+-    static { events.add(Event.INIT); }
+-    private CarplayMenuSettings(){}
++        RECEIPT=140, EVENT_FIRST=141, EVENT_LAST=145, APPS_PENDING=146, STOP=147,
++        CONFIRM_START=148, CANCEL_START=149, CONFIRM_STOP=150, CANCEL_STOP=151,
++        REASON=152, REQUEST_STATUS=153, PROFILE_STATUS=154, FRESHNESS=155;
+ 
+-    static boolean owns(int kind){return kind>=ENTRY&&kind<=APPS_PENDING;}
++    private static final class UnavailablePort implements Port {
++        // This is a current assertion that the candidate has no adapter;
++        // it does NOT indicate freshness of any vehicle evidence.
++        private final Snapshot unavailable=new Snapshot("unavailable-local",0,Phase.UNAVAILABLE,
++            Source.UNKNOWN,Reason.ASSETS_PENDING,null,Admission.unknown(),Proof.YES,Proof.UNKNOWN,Proof.UNKNOWN,null,null);
++        @Override public Snapshot read(){return unavailable;}
++        @Override public void submit(Request request){throw new IllegalStateException("No authorized receiver port");}
++    }
++    private static final CarplayMenuPresenter PRESENTER=new CarplayMenuPresenter(
++        new MenuSessionBridge(new UnavailablePort(),"unavailable-ui"));
++    private CarplayMenuSettings(){}
++    static boolean owns(int kind){return kind>=ENTRY&&kind<=FRESHNESS;}
+     static void assertDisjoint(int[] kinds){
+         for(int kind:kinds)if(owns(kind))throw new IllegalStateException("Reserved CarPlay row ID: "+kind);
+     }
+     static int[] subpageKinds(){
+         return new int[]{ALLOW_TRIAL,ACTIVATION,APPLICATION,APPS_PENDING,CONNECTION,RESTORE,
+-            STATUS,ACTIVE_SOURCE,START,RESET,DIAGNOSTICS,PROFILE,RESOLUTION,ASSETS,
+-            RECEIVER,STATIONARY,AA,SURFACE,GATE,VIDEO,RECEIPT,141,142,143,144,145};
+-    }
+-    static boolean config(int kind){return kind>=ALLOW_TRIAL&&kind<=DIAGNOSTICS||kind==APPS_PENDING;}
+-    static synchronized boolean diagnostic(int kind){
+-        return kind>=PROFILE&&kind<=RECEIPT||kind>=EVENT_FIRST&&kind<=EVENT_LAST&&kind-EVENT_FIRST<events.size();
++            STATUS,ACTIVE_SOURCE,REASON,REQUEST_STATUS,START,STOP,CONFIRM_START,CANCEL_START,CONFIRM_STOP,CANCEL_STOP,
++            RESET,DIAGNOSTICS,PROFILE,PROFILE_STATUS,RESOLUTION,ASSETS,RECEIVER,STATIONARY,AA,SURFACE,GATE,VIDEO,
++            RECEIPT,FRESHNESS,141,142,143,144,145};
+     }
+     static boolean navigation(int kind){return kind==ENTRY||kind==DIAGNOSTICS;}
+-    static boolean actionRow(int kind){return navigation(kind)||kind==RESET;}
++    static boolean actionRow(int kind){return navigation(kind)||kind==RESET||kind==START||kind==STOP
++        ||kind>=CONFIRM_START&&kind<=CANCEL_STOP;}
+     static boolean information(int kind){return owns(kind)&&!actionRow(kind)&&kind!=ALLOW_TRIAL;}
+-    static synchronized boolean enabled(int kind){return navigation(kind)||kind==ALLOW_TRIAL||kind==RESET&&allowTrial;}
+-    static synchronized boolean checked(int kind){return kind==ALLOW_TRIAL&&allowTrial;}
+-    static synchronized long revision(){return revision;}
+-    static synchronized void action(int kind){
+-        if(!enabled(kind))return;
+-        if(kind==ALLOW_TRIAL){allowTrial=!allowTrial;record(allowTrial?Event.PREF_ON:Event.PREF_OFF);}
+-        else if(kind==RESET){allowTrial=false;record(Event.PREF_RESET);}
+-    }
+-    private static void record(Event event){
+-        if(events.size()==MAX_EVENTS)events.remove(0);
+-        events.add(event);revision++;
+-    }
+-    static synchronized int eventCount(){return events.size();}
+-    static String title(boolean diagnostic){return TileText.text(PREFIX+(diagnostic?"diagnostics":"title"));}
+-    static synchronized String label(int kind){
+-        String key;
+-        switch(kind){
+-            case ENTRY:key="title";break;
+-            case ALLOW_TRIAL:key="allow";break;
+-            case ACTIVATION:key="activation";break;
+-            case APPLICATION:key="application";break;
+-            case APPS_PENDING:key="appsPending";break;
+-            case CONNECTION:key="connection";break;
+-            case RESTORE:key="restore";break;
+-            case STATUS:key="status";break;
+-            case ACTIVE_SOURCE:key="activeSource";break;
+-            case START:key="startBlocked";break;
+-            case RESET:key="reset";break;
+-            case DIAGNOSTICS:key="diagnostics";break;
+-            case PROFILE:key="profile";break;
+-            case RESOLUTION:key="resolution";break;
+-            case ASSETS:key="assets";break;
+-            case RECEIVER:key="receiver";break;
+-            case STATIONARY:key="stationary";break;
+-            case AA:key="aa";break;
+-            case SURFACE:key="surface";break;
+-            case GATE:key="gate";break;
+-            case VIDEO:key="video";break;
+-            case RECEIPT:key="receipt";break;
+-            default:
+-                if(kind<EVENT_FIRST||kind>EVENT_LAST)throw new IllegalArgumentException("Invalid CarPlay row");
+-                int at=events.size()-1-(kind-EVENT_FIRST);
+-                return at<0?"":TileText.text(PREFIX+"event."+events.get(at).name());
+-        }
+-        return TileText.text(PREFIX+key);
+-    }
++    static boolean config(int kind){return PRESENTER.config(kind);}
++    static boolean diagnostic(int kind){return PRESENTER.diagnostic(kind);}
++    static boolean enabled(int kind){return PRESENTER.enabled(kind);}
++    static boolean checked(int kind){return PRESENTER.checked(kind);}
++    static long revision(){return PRESENTER.revision();}
++    static void refresh(){PRESENTER.refresh();}
++    static void leave(){PRESENTER.leave();}
++    static boolean action(int kind,long renderedRevision){return PRESENTER.action(kind,renderedRevision);}
++    static int eventCount(){return PRESENTER.eventCount();}
++    static String title(boolean diagnostic){return TileText.text("maps.carplay.menu."+(diagnostic?"diagnostics":"title"));}
++    static String label(int kind){return PRESENTER.label(kind);}
++    static CarplayMenuPresenter.RowProjection project(int kind){return PRESENTER.project(kind);}
+ }
+diff --git a/Tools/hmi-local/overlay/performance/src/moi3/performance/TileSettingsPanel.java b/Tools/hmi-local/overlay/performance/src/moi3/performance/TileSettingsPanel.java
+index 5b258ae..9b66248 100644
+--- a/Tools/hmi-local/overlay/performance/src/moi3/performance/TileSettingsPanel.java
++++ b/Tools/hmi-local/overlay/performance/src/moi3/performance/TileSettingsPanel.java
+@@ -173,10 +173,11 @@ final class TileSettingsPanel {
+         if(page==ClusterSettingsNavigation.SCREEN&&state.active&&state.page!=ClusterSettingsNavigation.SCREEN)page=state.page;
+         if(state.page!=page)state.showPage(page);
+         state.active=true;
+-        if(state.languageRevision!=HmiLanguage.revision())state.refresh();
++        if(state.carplayPage())CarplayMenuSettings.refresh();
++        if(state.languageRevision!=HmiLanguage.revision()||state.carplayRevision!=CarplayMenuSettings.revision())state.refresh();
+         state.syncUpdateOverlay();
+     }
+-    static void deactivated(ViewModel view){State state=stateOf(view);if(state!=null){state.active=false;if(state.expertMenu!=null)state.expertMenu.close();}}
++    static void deactivated(ViewModel view){State state=stateOf(view);if(state!=null){if(state.carplayPage())CarplayMenuSettings.leave();state.active=false;if(state.expertMenu!=null)state.expertMenu.close();}}
+     static void deinitialized(ViewModel view){State state=stateOf(view);if(state!=null){state.live=false;state.showPage(ClusterSettingsNavigation.SCREEN);}}
+     static void rollback(ViewModel view) {
+         State state=stateOf(view);if(state==null)return;
+@@ -190,6 +191,9 @@ final class TileSettingsPanel {
+     }
+     static void tick(){NavTileMapBinding.tick();StartStopSettings.tick();for(State state:new ArrayList<State>(STATES.values()))if(state.live){
+         if(state.active&&state.page==ClusterSettingsNavigation.EXPERT)state.syncExpert();
++        // Candidate port is inert; a future port MUST expose only coherent,
++        // non-blocking snapshots/queue submission on this graphical thread.
++        if(state.active&&state.carplayPage())CarplayMenuSettings.refresh();
+         // Keep the native list in place while polling values. Its row-height notifications handle reflow.
+         if(state.page==ClusterSettingsNavigation.TOOLBOX||state.page==ClusterSettingsNavigation.VEHICLE)state.syncValues();
+         state.syncUpdateOverlay();
+@@ -395,6 +399,7 @@ final class TileSettingsPanel {
+             if(categoryBack==null)return;
+             categoryBack.getController().removeOutEventListener(backListener);nativeBack.set_visible(backVisible);backParent.setChildren(originalBackChildren);
+         }
++        boolean carplayPage(){return page==ClusterSettingsNavigation.CARPLAY||page==ClusterSettingsNavigation.CARPLAY_DIAGNOSTICS;}
+         boolean visibleOnPage(int kind){
+             if(CarplayMenuSettings.owns(kind)){
+                 if(kind==CarplayMenuSettings.ENTRY)return page==ClusterSettingsNavigation.CLUSTER;
+@@ -423,6 +428,7 @@ final class TileSettingsPanel {
+             return true;
+         }
+         void showPage(int next){
++            if(carplayPage()&&next!=page)CarplayMenuSettings.leave();
+             ToolboxSettings.cancelConfirmationWhenLeaving(next);
+             if(page==ClusterSettingsNavigation.EXPERT&&next!=page)expertMenu.close();
+             boolean custom=next!=ClusterSettingsNavigation.SCREEN;
+@@ -448,6 +454,7 @@ final class TileSettingsPanel {
+                 availability.clear();
+             }
+             page=next;
++            if(carplayPage())CarplayMenuSettings.refresh();
+             // All templates are constructed before native init. Availability changes use the native list LUT.
+             {
+                 for(Row row:masters)row.set_availableInVariant(custom&&visibleOnPage(row.kind));
+@@ -456,6 +463,7 @@ final class TileSettingsPanel {
+                 boolean category=custom&&next!=ClusterSettingsNavigation.HOME;
+                 if(categoryBack!=null){nativeBack.set_visible(backVisible&&!category);categoryBack.set_visible(category);}
+             }
++            if(carplayPage())syncValues();
+             if(live&&next!=ClusterSettingsNavigation.EXPERT){list.invalidateList();list.setValue(0);}
+             syncUpdateOverlay();
+         }
+@@ -562,6 +570,18 @@ final class TileSettingsPanel {
+             // Transfer already synchronizes future clones. Requeuing list content here can resolve
+             // a previously visible row while the settings list is changing pages.
+             syncValues();
++            if(carplayPage()){
++                boolean changed=false;
++                for(Row row:masters)if(CarplayMenuSettings.owns(row.kind)){
++                    boolean available=visibleOnPage(row.kind);
++                    if(row.is_availableInVariant()!=available){
++                        row.set_availableInVariant(available);
++                        changed=true;
++                    }
++                }
++                // Do not reflow the native list inside the release handler.
++                if(changed&&live)list.invalidateList();
++            }
+             if(page==subjectPage(APPEARANCE)){
+                 boolean changed=false;
+                 for(Row row:masters)if(row.kind==STATE_COLOURS){
+@@ -587,6 +607,7 @@ final class TileSettingsPanel {
+         AbstractButtonModel button;
+         TextAreaModel text,value;
+         int index;
++        long carplayRenderedRevision=-1;
+         Row(){this(null,0,false);}
+         Row(State state,int kind,boolean option){this.state=state;this.kind=kind;this.option=option;}
+         Row copy(){return state.make(kind,option);}
+@@ -614,12 +635,15 @@ final class TileSettingsPanel {
+                 return;
+             }
+             if(CarplayMenuSettings.owns(kind)){
+-                text.set_text(label(kind));
++                CarplayMenuPresenter.RowProjection projection=CarplayMenuSettings.project(kind);
++                text.set_text(projection.label);
+                 if(button!=null){
+-                    button.set_interactive(CarplayMenuSettings.enabled(kind));
+-                    if(kind==CarplayMenuSettings.ALLOW_TRIAL)button.set_activated(CarplayMenuSettings.checked(kind));
++                    button.set_interactive(projection.enabled);
++                    set_alpha(projection.enabled?255:110);
++                    if(kind==CarplayMenuSettings.ALLOW_TRIAL)button.set_activated(projection.checked);
+                 }
+                 if(value!=null)value.set_text("");
++                carplayRenderedRevision=projection.revision;
+                 return;
+             }
+             if(readOnly(kind)){text.set_text(label(kind));return;}
+@@ -655,7 +679,7 @@ final class TileSettingsPanel {
+                 if(!state.live||!state.active||!state.visibleOnPage(kind)||!CarplayMenuSettings.enabled(kind))return;
+                 if(kind==CarplayMenuSettings.ENTRY)state.showPage(ClusterSettingsNavigation.CARPLAY);
+                 else if(kind==CarplayMenuSettings.DIAGNOSTICS)state.showPage(ClusterSettingsNavigation.CARPLAY_DIAGNOSTICS);
+-                else {CarplayMenuSettings.action(kind);state.syncValues();}
++                else {CarplayMenuSettings.action(kind,carplayRenderedRevision);state.syncValues();}
+                 return;
+             }
+             if(kind==STATE_COLOURS&&!state.visibleOnPage(kind))return;
+diff --git a/Tools/hmi-local/overlay/performance/src/moi3/performance/carplaycontract/MenuSessionBridge.java b/Tools/hmi-local/overlay/performance/src/moi3/performance/carplaycontract/MenuSessionBridge.java
+new file mode 100644
+index 0000000..5b88764
+--- /dev/null
++++ b/Tools/hmi-local/overlay/performance/src/moi3/performance/carplaycontract/MenuSessionBridge.java
+@@ -0,0 +1,130 @@
++package moi3.performance.carplaycontract;
++
++import java.util.Objects;
++import static moi3.performance.carplaycontract.SessionContract.*;
++
++/** UI-side, synchronous offline reference. Never invokes a receiver directly. */
++public final class MenuSessionBridge {
++    public static final class View {
++        public final Phase phase;
++        public final Source source;
++        public final Reason reason;
++        public final Admission admission;
++        public final Proof fresh, ownLease, liveEvidence;
++        public final boolean preference, confirmPending, confirmStopPending, requestPending, canStart, canStop, canChangePreference;
++        private View(Phase phase,Source source,Reason reason,Admission admission,boolean pref,
++                     boolean confirm,boolean confirmStop,boolean pending,boolean start,boolean stop,boolean change,
++                     Proof fresh,Proof ownLease,Proof liveEvidence) {
++            this.phase=phase;this.source=source;this.reason=reason;this.admission=admission;
++            preference=pref;confirmPending=confirm;confirmStopPending=confirmStop;requestPending=pending;canStart=start;
++            canStop=stop;canChangePreference=change;
++            this.fresh=fresh;this.ownLease=ownLease;this.liveEvidence=liveEvidence;
++        }
++    }
++    private final Port port;
++    private final String client;
++    private Snapshot last, confirmation;
++    private Action confirmationAction;
++    private Request pending;
++    private boolean preference, fresh, poisoned;
++    private long serial;
++    public MenuSessionBridge(Port port,String clientIncarnation) {
++        this.port=Objects.requireNonNull(port);
++        this.client=new RequestId(clientIncarnation,1).client; // identity validation only
++    }
++    private boolean risky() {
++        return pending!=null||last!=null&&(active(last.phase)||last.phase==Phase.RESTORING||last.phase==Phase.RECOVERY_REQUIRED);
++    }
++    private void invalidate(boolean identityConflict) {
++        clearConfirmation();fresh=false;if(identityConflict)poisoned=true;
++    }
++    public synchronized View refresh() {
++        if(poisoned)return view();
++        Snapshot s;
++        try{s=port.read();}catch(RuntimeException failure){invalidate(false);return view();}
++        if(s==null||s.fresh!=Proof.YES){invalidate(false);return view();}
++        if(last!=null){
++            if(!last.incarnation.equals(s.incarnation)||s.revision<last.revision
++                ||s.revision==last.revision&&!last.same(s)){
++                invalidate(true);return view();
++            }
++            // Manager recovery latch must not disappear inside an incarnation.
++            if(last.phase==Phase.RECOVERY_REQUIRED&&s.phase!=Phase.RECOVERY_REQUIRED){
++                invalidate(true);return view();
++            }
++            // Never infer restored ownership from a state label or a prior
++            // receipt. Require a later, positively correlated readback.
++            if(last.binding!=null&&s.binding==null&&(
++                s.recovered==null||!last.binding.equals(s.recovered.binding)
++                ||s.recovered.revision<=last.revision
++                ||s.phase!=Phase.IDLE&&s.phase!=Phase.ERROR)){
++                invalidate(true);return view();
++            }
++            // A live/active session may not silently change its binding.
++            if(last.binding!=null&&s.binding!=null&&!last.binding.equals(s.binding)){
++                invalidate(true);return view();
++            }
++        }
++        if(confirmation!=null&&!confirmation.same(s))clearConfirmation();
++        if(pending!=null&&s.disposition!=null&&pending.id.equals(s.disposition.id)){
++            if(s.disposition.action!=pending.action||s.disposition.revision<=pending.expectedRevision){
++                invalidate(true);return view();
++            }
++            pending=null;
++        }
++        last=s;fresh=true;
++        return view();
++    }
++    public synchronized View view() {
++        if(!fresh||poisoned||pending!=null){
++            boolean uncertain=risky();
++            return new View(uncertain?Phase.RECOVERY_REQUIRED:Phase.UNAVAILABLE,Source.UNKNOWN,
++                pending!=null?Reason.RESPONSE_UNKNOWN:poisoned?Reason.IDENTITY_CHANGED:Reason.PORT_UNAVAILABLE,
++                Admission.unknown(),preference,false,false,pending!=null,false,false,!uncertain&&!poisoned,
++                Proof.UNKNOWN,Proof.UNKNOWN,Proof.UNKNOWN);
++        }
++        boolean change=!active(last.phase)&&last.phase!=Phase.RESTORING&&last.phase!=Phase.RECOVERY_REQUIRED;
++        return new View(last.phase,last.source,last.reason,last.admission,preference,
++            confirmationAction==Action.START,confirmationAction==Action.STOP,false,
++            preference&&last.startAllowed(),last.stopAllowed(),change,last.fresh,last.ownLease,last.liveEvidence);
++    }
++    public synchronized boolean setPreference(boolean next) {
++        refresh();if(!view().canChangePreference)return false;
++        if(preference!=next){preference=next;clearConfirmation();}
++        return true;
++    }
++    private void clearConfirmation(){confirmation=null;confirmationAction=null;}
++    public synchronized boolean askStart() {
++        refresh();if(confirmation!=null||!view().canStart)return false;
++        confirmation=last;confirmationAction=Action.START;return true;
++    }
++    public synchronized boolean askStop() {
++        Snapshot displayed=last;
++        if(confirmation!=null||!view().canStop)return false;
++        refresh();
++        if(!view().canStop||!displayed.same(last))return false;
++        confirmation=last;confirmationAction=Action.STOP;return true;
++    }
++    public synchronized void cancelStart(){if(confirmationAction==Action.START)clearConfirmation();}
++    public synchronized void cancelStop(){if(confirmationAction==Action.STOP)clearConfirmation();}
++    public synchronized void cancelConfirmations(){clearConfirmation();}
++    private boolean confirm(Action action){
++        // A release from the wrong confirmation row must not submit or
++        // consume the other action's confirmation.
++        if(confirmationAction!=action)return false;
++        Snapshot approved=confirmation;clearConfirmation();refresh();
++        if(approved==null||!approved.same(last))return false;
++        if(action==Action.START?!view().canStart:!view().canStop)return false;
++        return send(action);
++    }
++    public synchronized boolean confirmStart(){return confirm(Action.START);}
++    public synchronized boolean confirmStop(){return confirm(Action.STOP);}
++    /** true only means the UI attempted exactly one submission, not acceptance. */
++    private boolean send(Action action) {
++        if(pending!=null||serial==Long.MAX_VALUE)return false;
++        pending=new Request(new RequestId(client,++serial),action,last);
++        try{port.submit(pending);}catch(RuntimeException failure){invalidate(false);}
++        refresh();
++        return true;
++    }
++}
+diff --git a/Tools/hmi-local/overlay/performance/src/moi3/performance/carplaycontract/SessionContract.java b/Tools/hmi-local/overlay/performance/src/moi3/performance/carplaycontract/SessionContract.java
+new file mode 100644
+index 0000000..cd6b1dd
+--- /dev/null
++++ b/Tools/hmi-local/overlay/performance/src/moi3/performance/carplaycontract/SessionContract.java
+@@ -0,0 +1,180 @@
++package moi3.performance.carplaycontract;
++
++import java.util.Objects;
++
++/**
++ * Experimental menu/manager boundary. DTOs, not an on-wire format or native
++ * authority. The manager must independently establish evidence and serialize
++ * admission, ownership and recovery. No firmware or receiver API is used.
++ */
++public final class SessionContract {
++    private SessionContract() {}
++    public enum Phase { UNAVAILABLE, IDLE, STARTING, READY, LIVE, RESTORING, ERROR, RECOVERY_REQUIRED }
++    public enum Source { UNKNOWN, NATIVE, ANDROID_AUTO, CARPLAY }
++    public enum Proof { UNKNOWN, NO, YES }
++    public enum Reason { ASSETS_PENDING, ADMISSION_BLOCKED, IDLE, START_REQUESTED, CHANNEL_READY,
++        LIVE_VERIFIED, STOP_REQUESTED, DISCONNECTED, EVIDENCE_LOST, TIMEOUT,
++        RECOVERY_VERIFIED, RECOVERY_UNVERIFIED, IDENTITY_CHANGED, RESPONSE_UNKNOWN, PORT_UNAVAILABLE }
++    public enum Action { START, STOP }
++    public enum Outcome { ACCEPTED, REJECTED }
++    public static boolean active(Phase p) {
++        return p==Phase.STARTING||p==Phase.READY||p==Phase.LIVE;
++    }
++    private static void require(boolean value,String problem) {
++        if(!value)throw new IllegalArgumentException(problem);
++    }
++    private static String token(String value) {
++        require(value!=null&&!value.trim().isEmpty()&&value.length()<=128,"invalid opaque identity");
++        return value;
++    }
++    /** Each field is a positive, negative or unknown independent assertion. */
++    public static final class Admission {
++        public final Proof profile, assets, parked, aaClear, nativeUnowned, receiptClear;
++        public Admission(Proof profile,Proof assets,Proof parked,Proof aaClear,Proof nativeUnowned,Proof receiptClear) {
++            this.profile=Objects.requireNonNull(profile);this.assets=Objects.requireNonNull(assets);
++            this.parked=Objects.requireNonNull(parked);this.aaClear=Objects.requireNonNull(aaClear);
++            this.nativeUnowned=Objects.requireNonNull(nativeUnowned);this.receiptClear=Objects.requireNonNull(receiptClear);
++        }
++        public boolean complete() {
++            return profile==Proof.YES&&assets==Proof.YES&&parked==Proof.YES
++                &&aaClear==Proof.YES&&nativeUnowned==Proof.YES&&receiptClear==Proof.YES;
++        }
++        boolean same(Admission a) {
++            return profile==a.profile&&assets==a.assets&&parked==a.parked&&aaClear==a.aaClear
++                &&nativeUnowned==a.nativeUnowned&&receiptClear==a.receiptClear;
++        }
++        public static Admission unknown() {
++            return new Admission(Proof.UNKNOWN,Proof.UNKNOWN,Proof.UNKNOWN,Proof.UNKNOWN,Proof.UNKNOWN,Proof.UNKNOWN);
++        }
++    }
++    /** Incarnation and sequence together distinguish UI requests across restarts. */
++    public static final class RequestId {
++        public final String client;
++        public final long sequence;
++        public RequestId(String client,long sequence) {
++            this.client=token(client);require(sequence>0,"invalid request sequence");this.sequence=sequence;
++        }
++        @Override public boolean equals(Object other) {
++            if(!(other instanceof RequestId))return false;
++            RequestId id=(RequestId)other;return sequence==id.sequence&&client.equals(id.client);
++        }
++        @Override public int hashCode(){return Objects.hash(client,sequence);}
++    }
++    /** The manager owns the mapping to the verified boot/surface/receiver lease. */
++    public static final class Binding {
++        public final String incarnation, session;
++        public Binding(String incarnation,String session) {this.incarnation=token(incarnation);this.session=token(session);}
++        @Override public boolean equals(Object other) {
++            if(!(other instanceof Binding))return false;
++            Binding b=(Binding)other;return incarnation.equals(b.incarnation)&&session.equals(b.session);
++        }
++        @Override public int hashCode(){return Objects.hash(incarnation,session);}
++    }
++    public static final class Disposition {
++        public final RequestId id;
++        public final Action action;
++        public final Outcome outcome;
++        public final long revision;
++        public Disposition(RequestId id,Action action,Outcome outcome,long revision) {
++            this.id=Objects.requireNonNull(id);this.action=Objects.requireNonNull(action);
++            this.outcome=Objects.requireNonNull(outcome);require(revision>0,"invalid disposition revision");
++            this.revision=revision;
++        }
++        boolean same(Disposition d) {
++            return d!=null&&id.equals(d.id)&&action==d.action&&outcome==d.outcome&&revision==d.revision;
++        }
++    }
++    /** Correlated completed restoration, not a bare state label. The manager
++     * only creates it after independent post-restore readback of the same
++     * identity, native unowned route, stopped guard, released receiver,
++     * clear receipt and other providers unchanged.
++     */
++    public static final class RecoveryReceipt {
++        public final Binding binding;
++        public final long revision;
++        public RecoveryReceipt(Binding binding,long revision) {
++            this.binding=Objects.requireNonNull(binding);
++            require(revision>0,"invalid recovery revision");this.revision=revision;
++        }
++        boolean same(RecoveryReceipt other) {
++            return other!=null&&binding.equals(other.binding)&&revision==other.revision;
++        }
++    }
++    public static final class Snapshot {
++        public final String incarnation;
++        public final long revision;
++        public final Phase phase;
++        public final Source source;
++        public final Reason reason;
++        public final Binding binding;
++        public final Admission admission;
++        public final Proof fresh, ownLease, liveEvidence;
++        public final Disposition disposition;
++        public final RecoveryReceipt recovered;
++        public Snapshot(String incarnation,long revision,Phase phase,Source source,Reason reason,
++                        Binding binding,Admission admission,Proof fresh,Proof ownLease,Proof liveEvidence,
++                        Disposition disposition,RecoveryReceipt recovered) {
++            this.incarnation=token(incarnation);require(revision>=0,"invalid revision");this.revision=revision;
++            this.phase=Objects.requireNonNull(phase);this.source=Objects.requireNonNull(source);
++            this.reason=Objects.requireNonNull(reason);this.binding=binding;this.admission=Objects.requireNonNull(admission);
++            this.fresh=Objects.requireNonNull(fresh);this.ownLease=Objects.requireNonNull(ownLease);
++            this.liveEvidence=Objects.requireNonNull(liveEvidence);this.disposition=disposition;this.recovered=recovered;
++            boolean retained=active(phase)||phase==Phase.RESTORING||phase==Phase.RECOVERY_REQUIRED;
++            require(binding==null||retained&&incarnation.equals(binding.incarnation),"foreign or unexpected binding");
++            require(!active(phase)&&phase!=Phase.RESTORING||binding!=null,"missing session binding");
++            require(ownLease!=Proof.YES||binding!=null,"owner without binding");
++            require((phase==Phase.LIVE)==(source==Source.CARPLAY),"live/source mismatch");
++            require(phase!=Phase.LIVE||fresh==Proof.YES&&ownLease==Proof.YES&&liveEvidence==Proof.YES,"live not proven");
++            require(phase==Phase.LIVE||liveEvidence!=Proof.YES,"video proof outside live");
++            require(phase!=Phase.READY||source==Source.NATIVE&&fresh==Proof.YES&&ownLease==Proof.YES,"ready not proven");
++            require(phase!=Phase.RESTORING&&phase!=Phase.RECOVERY_REQUIRED||source==Source.UNKNOWN,"unknown restoration source");
++            require(disposition==null||disposition.revision<=revision,"future disposition");
++            require(recovered==null||incarnation.equals(recovered.binding.incarnation)&&recovered.revision<=revision,
++                "foreign or future recovery receipt");
++        }
++        public boolean startAllowed() {
++            return fresh==Proof.YES&&(phase==Phase.IDLE||phase==Phase.ERROR)&&binding==null
++                &&ownLease==Proof.NO&&source==Source.NATIVE&&admission.complete();
++        }
++        public boolean stopAllowed() {return fresh==Proof.YES&&active(phase)&&binding!=null&&ownLease==Proof.YES;}
++        /** An immutable revision may never change its contents. */
++        public boolean same(Snapshot s) {
++            return s!=null&&incarnation.equals(s.incarnation)&&revision==s.revision&&phase==s.phase
++                &&source==s.source&&reason==s.reason&&Objects.equals(binding,s.binding)&&admission.same(s.admission)
++                &&fresh==s.fresh&&ownLease==s.ownLease&&liveEvidence==s.liveEvidence
++                &&(disposition==null?s.disposition==null:disposition.same(s.disposition))
++                &&(recovered==null?s.recovered==null:recovered.same(s.recovered));
++        }
++    }
++    public static final class Request {
++        public final RequestId id;
++        public final Action action;
++        public final String expectedIncarnation;
++        public final long expectedRevision;
++        public final Binding binding;
++        public Request(RequestId id,Action action,Snapshot snapshot) {
++            this.id=Objects.requireNonNull(id);this.action=Objects.requireNonNull(action);
++            Objects.requireNonNull(snapshot);
++            expectedIncarnation=snapshot.incarnation;expectedRevision=snapshot.revision;
++            require(action==Action.START?snapshot.startAllowed():snapshot.stopAllowed(),"action not allowed");
++            binding=action==Action.STOP?snapshot.binding:null;
++        }
++        public boolean matches(Snapshot s) {
++            return s!=null&&expectedIncarnation.equals(s.incarnation)&&expectedRevision==s.revision
++                &&(action==Action.START?s.startAllowed():s.stopAllowed()&&binding.equals(s.binding));
++        }
++    }
++    /**
++     * read() returns one coherent snapshot; YES freshness requires current
++     * independent evidence (not a cached label). submit() publishes an atomic
++     * disposition in later snapshots, including on rejected requests; a
++     * return/exception is never proof of acceptance or physical completion.
++     * The owner revalidates the request and actual evidence under its lock.
++     * No retry by the UI. Implementors must scope IDs to non-repeating
++     * incarnations and retain unresolved dispositions until reconciled.
++     */
++    public interface Port {
++        Snapshot read();
++        void submit(Request request);
++    }
++}
