@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HMI+ · CarPlay Digital Cockpit — prototipo</title>
+<style>
+:root{color-scheme:dark;--bg:#141719;--panel:#1b2023;--line:#343c40;--ink:#f2f4f4;--muted:#aeb9bd;--accent:#dba37c;--ok:#90d3b2;--warn:#ffd397;--bad:#ffaba5;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:#101315;color:var(--ink)}button,select{font:inherit;color:inherit}button{cursor:pointer}button:disabled,select:disabled{opacity:.42;cursor:not-allowed}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #f3bb91;outline-offset:3px}button:focus:not(:focus-visible){outline:none}
+.shell{max-width:1160px;margin:0 auto;padding:24px 24px 32px}.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;gap:12px}.brand{font-weight:760;letter-spacing:.04em;font-size:23px}.brand span{color:var(--accent)}.prototype{font-size:13px;color:var(--muted);background:#22282c;border:1px solid var(--line);border-radius:8px;padding:8px 12px}.lang{min-height:44px;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:0 12px}.screen{background:var(--bg);border:1px solid #44494c;border-radius:20px;overflow:hidden;box-shadow:0 16px 70px #0007}.crumb{display:flex;align-items:center;gap:8px;color:var(--muted);padding:17px 26px;border-bottom:1px solid var(--line);font-size:14px}.crumb button{background:transparent;border:0;color:var(--muted);min-height:40px;padding:0 6px}.crumb strong{color:var(--ink);font-weight:600}.headline{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:24px 26px 8px}h1{font-size:clamp(23px,3vw,34px);font-weight:660;margin:0;letter-spacing:-.03em}.headline p{margin:6px 0;color:var(--muted);font-size:14px}.status{border:1px solid #5b5147;color:var(--warn);background:#332b24;border-radius:9px;padding:10px 13px;font-weight:650;white-space:nowrap;display:flex;align-items:center;gap:9px}.status::before{content:"";width:9px;height:9px;border-radius:50%;background:currentColor}.status[data-tone=ok]{color:var(--ok);background:#1b3028;border-color:#39634f}.status[data-tone=bad]{color:var(--bad);background:#362526;border-color:#694142}.tabs{display:flex;gap:24px;border-bottom:1px solid var(--line);padding:0 26px;margin-top:8px}.tab{background:none;border:none;color:var(--muted);border-bottom:3px solid transparent;padding:13px 4px;min-height:50px;font-weight:650}.tab[aria-selected=true]{border-color:var(--accent);color:var(--ink)}.body{padding:22px 26px 26px}.settings{display:grid;grid-template-columns:1.28fr 1fr;gap:18px}.group{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;min-width:0}.group h2{color:var(--ink);font-size:17px;margin:0;padding:16px 18px;font-weight:660;border-bottom:1px solid var(--line)}.row{display:flex;align-items:center;justify-content:space-between;min-height:68px;padding:13px 18px;gap:16px;border-bottom:1px solid var(--line)}.row:last-child{border-bottom:0}.row strong{font-size:16px;font-weight:570}.detail{font-size:13px;color:var(--muted);line-height:1.4;margin-top:4px}.value{text-align:right;font-size:14px;color:var(--ink);max-width:45%;overflow-wrap:anywhere}.switch{appearance:none;flex:none;width:52px;height:30px;background:#41494d;border:1px solid #687176;border-radius:30px;position:relative;cursor:pointer}.switch::after{content:"";display:block;width:22px;height:22px;background:#d7dcde;border-radius:50%;position:absolute;top:3px;left:4px;transition:transform .15s}.switch:checked{background:#a66e4d;border-color:#dba37c}.switch:checked::after{transform:translateX(21px);background:#fff}.switch:disabled{opacity:.45;cursor:not-allowed}.note{font-size:13px;color:var(--muted);padding:14px 18px;line-height:1.55;border-top:1px solid var(--line)}.session{padding:18px;display:flex;flex-direction:column;gap:14px}.session-title{font-size:23px;font-weight:650;letter-spacing:-.02em}.session p{color:var(--muted);margin:0;font-size:14px;line-height:1.5}.facts{padding:10px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);display:grid;gap:11px}.fact{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:14px}.fact span:first-child{color:var(--muted)}.action{width:100%;border:1px solid var(--accent);border-radius:9px;background:var(--accent);color:#171717;font-size:16px;min-height:52px;font-weight:720;padding:12px}.action.secondary{background:transparent;border-color:#6a777b;color:var(--ink)}.action:disabled{color:#d2d1cf;background:#495052;border-color:#566064}.reset{background:transparent;border:1px solid var(--line);border-radius:9px;color:var(--muted);min-height:48px;font-weight:600;margin-top:14px;padding:8px 14px}.notice{font-size:14px;border:1px solid #5c4d40;background:#2c2520;padding:13px 16px;border-radius:10px;color:var(--warn);margin-bottom:18px;line-height:1.45}.notice[data-tone=ok]{border-color:#38604f;background:#1a2e25;color:var(--ok)}.notice[data-tone=bad]{border-color:#694142;background:#352425;color:var(--bad)}.check{font-size:13px;font-weight:650;white-space:nowrap;color:var(--muted)}.check[data-answer=yes]{color:var(--ok)}.check[data-answer=no]{color:var(--warn)}.diagnostic{display:grid;grid-template-columns:1fr 1fr;gap:18px}.diagnostic .row{min-height:56px}.events{list-style:none;padding:0;margin:0;max-height:340px;overflow:auto}.events li{display:flex;gap:12px;padding:12px 18px;border-bottom:1px solid var(--line);align-items:flex-start;font-size:14px;color:var(--muted)}.events li:last-child{border:0}.eventnum{color:var(--accent);font-variant-numeric:tabular-nums;min-width:24px}.events strong{color:var(--ink);font-weight:550;display:block}.events code{color:var(--muted);font-size:12px}.sim{margin:18px 0 0;background:#171b1e;border:1px dashed #5b6568;border-radius:12px;padding:18px}.sim-head{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:14px}.sim h2{font-size:17px;margin:0 0 4px}.sim p{font-size:13px;line-height:1.45;color:var(--muted);margin:0}.sim-controls{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.sim-controls select{flex:1;min-width:190px;height:46px;background:#262d31;border:1px solid #566268;border-radius:8px;padding:0 10px}.sim-controls button,.ghost{min-height:46px;padding:8px 13px;background:#262d31;border:1px solid #566268;border-radius:8px;font-size:14px;font-weight:600}.sim-controls button:hover:not(:disabled),.ghost:hover{border-color:var(--accent)}.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}.hidden,[hidden]{display:none!important}.footer{color:var(--muted);font-size:12px;margin:14px 2px 0}.footer a{color:var(--accent)}dialog{width:min(440px,calc(100% - 32px));background:var(--panel);color:var(--ink);border:1px solid #7d786f;border-radius:14px;padding:24px}dialog::backdrop{background:#000a}dialog h2{font-size:22px;margin-top:0}dialog p{line-height:1.55;color:var(--muted)}.dialog-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:24px}.dialog-actions .ghost{min-height:52px}
+@media(max-width:740px){.shell{padding:12px}.settings,.diagnostic{grid-template-columns:1fr}.headline{align-items:flex-start;flex-direction:column;padding:18px 16px 6px}.body{padding:16px}.tabs,.crumb{padding-left:16px;padding-right:16px}.row{padding:13px 14px}.brand{font-size:20px}.prototype{font-size:11px;padding:7px}.sim-head{align-items:flex-start;flex-direction:column}.crumb{font-size:12px}.screen{border-radius:13px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main class="shell">
+<header class="top"><div class="brand">HMI<span>+</span></div><div class="prototype" data-t="prototype"></div><label><span class="sr" data-t="language"></span><select id="lang" class="lang" aria-label="Idioma / Language"><option value="es">ES</option><option value="en">EN</option></select></label></header>
+<section class="screen" aria-labelledby="heading">
+<nav class="crumb" aria-label="Ruta / Location"><span data-t="system"></span><span aria-hidden="true">›</span><span>HMI+</span><span aria-hidden="true">›</span><button id="navBack" data-t="navigation"></button><span id="lastCrumbSep" aria-hidden="true">›</span><strong id="lastCrumb">CarPlay Digital Cockpit</strong></nav>
+<div class="headline"><div><h1 id="heading">CarPlay Digital Cockpit</h1><p data-t="subtitle"></p></div><div role="status" aria-live="polite" class="status" id="status"></div></div>
+<div id="tabs" class="tabs" role="tablist" aria-label="CarPlay Digital Cockpit"><button id="tab-config" role="tab" class="tab" aria-selected="true" aria-controls="config" data-t="config"></button><button id="tab-diag" role="tab" class="tab" aria-selected="false" aria-controls="diag" data-t="diagnostics"></button></div>
+<div class="body">
+<section id="navigationPage" hidden>
+  <div class="group"><h2 data-t="navigation"></h2><div class="row"><div><strong data-t="originalProvider"></strong><div class="detail" data-t="preserved"></div></div><span class="value" data-t="unchanged"></span></div><div class="row"><div><strong>Android Auto</strong><div class="detail" data-t="preserved"></div></div><span class="value" data-t="unchanged"></span></div><div class="row"><div><strong>CarPlay Digital Cockpit</strong><div class="detail" data-t="experimental"></div></div><button id="openMenu" class="ghost" data-t="open"></button></div></div>
+</section>
+<section id="config" role="tabpanel" aria-labelledby="tab-config">
+<div class="notice" id="notice"></div>
+<div class="settings">
+<div class="group"><h2 data-t="preferences"></h2>
+<div class="row"><div><strong><label for="armed" data-t="arm"></label></strong><div class="detail" data-t="armHelp"></div></div><input type="checkbox" class="switch" id="armed"></div>
+<div class="row"><div><strong data-t="activation"></strong><div class="detail" data-t="manualHelp"></div></div><span class="value" data-t="manual"></span></div>
+<div class="row"><div><strong data-t="mapApp"></strong><div class="detail" data-t="othersPending"></div></div><span class="value" data-t="appleOnly"></span></div>
+<div class="row"><div><strong data-t="transport"></strong><div class="detail" data-t="transportHelp"></div></div><span class="value" data-t="bothTransport"></span></div>
+<div class="row"><div><strong data-t="fallback"></strong><div class="detail" data-t="fallbackHelp"></div></div><span class="value" data-t="required"></span></div>
+<div class="note" data-t="scope"></div>
+</div>
+<div class="group"><h2 data-t="session"></h2>
+<div class="session"><div class="session-title" id="sessionTitle"></div><p id="sessionDetail"></p>
+<div class="facts"><div class="fact"><span data-t="activeSource"></span><strong id="activeSource"></strong></div><div class="fact"><span data-t="target"></span><strong data-t="targetValue"></strong></div><div class="fact"><span data-t="resolution"></span><strong>1280 × 480</strong></div><div class="fact"><span data-t="firmware"></span><strong>1989 · SE</strong></div></div>
+<button class="action" id="mainAction" type="button"></button><button class="action secondary" id="diagnosticShortcut" data-t="viewDiagnostics"></button>
+</div>
+</div>
+</div>
+<button class="reset" id="resetPrefs" data-t="resetPrefs"></button>
+</section>
+<section id="diag" hidden role="tabpanel" aria-labelledby="tab-diag">
+<div class="notice" data-t="fixtureWarning"></div>
+<div class="diagnostic">
+<div class="group"><h2 data-t="checks"></h2><div id="checks"></div></div>
+<div class="group"><h2 data-t="events"></h2><ol class="events" id="events"></ol><div class="note" data-t="privacy"></div></div>
+</div>
+</section>
+</div>
+</section>
+<section class="sim" aria-labelledby="simHeading"><div class="sim-head"><div><h2 id="simHeading" data-t="simTitle"></h2><p data-t="simHelp"></p></div><button class="ghost" id="resetSim" data-t="resetSim"></button></div>
+<div class="sim-controls"><label for="fixture" class="sr" data-t="scenario"></label><select id="fixture"></select><button id="ready" data-t="simReady"></button><button id="live" data-t="simLive"></button><button id="disconnect" data-t="simDisconnect"></button><button id="restore" data-t="simRestore"></button><button id="fail" data-t="simFail"></button><button id="loseBoot" data-t="simBoot"></button></div></section>
+<p class="footer"><span data-t="attribution"></span> · <a href="https://github.com/jilleb/lg-moi3-hmi-plus">HMI+ (jilleb)</a></p>
+</main>
+<dialog id="confirm"><h2 data-t="confirmTitle"></h2><p data-t="confirmHelp"></p><div class="dialog-actions"><button class="ghost" id="cancel" data-t="cancel"></button><button class="action" id="confirmed" data-t="confirmAction"></button></div></dialog>
+<script id="menu-model">
+/* Pure presentation model, test fixtures only. Not a permission or receiver API. */
+const MenuModel = (() => {
+  "use strict";
+  const fixtures = Object.freeze({
+    pending: Object.freeze({profile:false,assets:false,stationary:null,aaClear:null,route:null,receipt:null}),
+    compatible: Object.freeze({profile:true,assets:true,stationary:true,aaClear:true,route:true,receipt:true}),
+    aa: Object.freeze({profile:true,assets:true,stationary:true,aaClear:false,route:false,receipt:true}),
+    unknown: Object.freeze({profile:true,assets:true,stationary:false,aaClear:true,route:true,receipt:true}),
+    foreign: Object.freeze({profile:true,assets:true,stationary:true,aaClear:true,route:false,receipt:true}),
+    receipt: Object.freeze({profile:true,assets:true,stationary:true,aaClear:true,route:true,receipt:false})
+  });
+  const active = s => ["starting","ready","live"].includes(s.phase);
+  const locked = s => active(s)||["restoring","recoveryRequired"].includes(s.phase);
+  const defaultPrefs = () => ({schema:1,allowTrial:false});
+  function parsePrefs(o) {
+    if(!o||typeof o!=="object"||Array.isArray(o)||Object.keys(o).sort().join(",")!=="allowTrial,schema"||
+       o.schema!==1||typeof o.allowTrial!=="boolean") return defaultPrefs();
+    return {schema:1,allowTrial:o.allowTrial};
+  }
+  function baseline(f) {return f.receipt===false?"recoveryRequired":f.profile&&f.assets?"idle":"unavailable";}
+  function initial(prefs=defaultPrefs(),fixture="pending") {
+    const id=Object.hasOwn(fixtures,fixture)?fixture:"pending";
+    return {prefs:parsePrefs(prefs),fixture:id,phase:baseline(fixtures[id]),ticket:null,counter:0,
+      sequence:0,pending:false,terminal:null,events:[{n:1,code:"INIT"}],eventCounter:1};
+  }
+  function log(s,code) {
+    const n=s.eventCounter+1;
+    return {...s,eventCounter:n,events:[...s.events,{n,code}].slice(-30)};
+  }
+  function block(s) {
+    const f=fixtures[s.fixture];
+    if(s.phase==="recoveryRequired")return "recoveryRequired";
+    if(locked(s)||s.pending)return "busySession";
+    if(!f.profile||!f.assets)return "missing";
+    if(!f.stationary)return "notParked";
+    if(!f.aaClear)return "aaBusy";
+    if(!f.route)return "routeUnknown";
+    if(!f.receipt)return "recoveryRequired";
+    if(!s.prefs.allowTrial)return "notEnabled";
+    return null;
+  }
+  function eventCurrent(s,a) {
+    return s.ticket!==null&&Number.isSafeInteger(a.ticket)&&a.ticket===s.ticket&&
+           Number.isSafeInteger(a.seq)&&a.seq>s.sequence;
+  }
+  function restore(s,terminal,code) {return log({...s,phase:"restoring",terminal,pending:false},code);}
+  function reduce(s,a) {
+    switch(a.type) {
+      case "fixture": {
+        if(locked(s)||!Object.hasOwn(fixtures,a.value))return s;
+        return log({...s,fixture:a.value,phase:baseline(fixtures[a.value]),pending:false},"SCENARIO");
+      }
+      case "arm":
+        if(locked(s)||s.pending||typeof a.value!=="boolean"||s.prefs.allowTrial===a.value)return s;
+        return log({...s,prefs:{schema:1,allowTrial:a.value}},a.value?"PREF_ON":"PREF_OFF");
+      case "resetPrefs":
+        if(locked(s)||s.pending)return s;
+        return log({...s,prefs:defaultPrefs()},"PREF_RESET");
+      case "ask":
+        return block(s)===null?{...s,pending:true}:s;
+      case "cancel":
+        return s.pending?{...s,pending:false}:s;
+      case "confirm": {
+        if(!s.pending)return s;
+        const next={...s,pending:false};
+        if(block(next)!==null)return log(next,"START_BLOCKED");
+        return log({...next,phase:"starting",counter:s.counter+1,ticket:s.counter+1,sequence:0,terminal:null},"START");
+      }
+      case "stop":
+        return active(s)?restore(s,"idle","STOP"):s;
+      case "ready":
+        return eventCurrent(s,a)&&s.phase==="starting"&&a.gate===true&&a.native===true?
+          log({...s,phase:"ready",sequence:a.seq},"READY"):s;
+      case "live": {
+        if(!eventCurrent(s,a)||s.phase!=="ready")return s;
+        const verified=["gate","owner","video","generation","presented","fresh"].every(k=>a[k]===true);
+        return verified?log({...s,phase:"live",sequence:a.seq},"LIVE"):
+          restore({...s,sequence:a.seq},"error","EVIDENCE_LOST");
+      }
+      case "disconnect":
+        return eventCurrent(s,a)&&active(s)?restore({...s,sequence:a.seq},"error","DISCONNECT"):s;
+      case "boot":
+        return eventCurrent(s,a)&&(active(s)||s.phase==="restoring")?
+          log({...s,phase:"recoveryRequired",sequence:a.seq,pending:false},"BOOT_UNKNOWN"):s;
+      case "recovered": {
+        if(!eventCurrent(s,a)||s.phase!=="restoring")return s;
+        const verified=["boot","guard","released","native","receipt","unaffected","after"].every(k=>a[k]===true);
+        return verified?log({...s,phase:s.terminal,ticket:null,sequence:0,terminal:null},"RESTORED"):
+          log({...s,phase:"recoveryRequired",sequence:a.seq},"RESTORE_UNVERIFIED");
+      }
+      default:return s;
+    }
+  }
+  function view(s) {
+    const f=fixtures[s.fixture];
+    return {active:active(s),locked:locked(s),startAllowed:block(s)===null,reason:block(s),
+      source:s.phase==="live"?"sourceCarplay":s.phase==="recoveryRequired"||s.phase==="restoring"?"sourceUnknown":
+        f.aaClear===false?"sourceAA":f.route===true?"sourceNative":"sourceUnknown",
+      checks:{profile:f.profile,assets:f.assets,stationary:f.stationary,aaClear:f.aaClear,
+        route:s.phase==="restoring"||s.phase==="recoveryRequired"?null:s.phase==="live"?true:f.route,
+        gate:["ready","live"].includes(s.phase)?true:null,
+        video:s.phase==="live"?true:s.phase==="ready"?false:null,
+        receipt:s.phase==="recoveryRequired"?null:active(s)||s.phase==="restoring"?false:f.receipt}};
+  }
+  return Object.freeze({fixtures,initial,defaultPrefs,parsePrefs,reduce,view,block});
+})();
+</script>
+<script id="menu-ui">
+"use strict";
+const dict={
+es:{
+prototype:"PROTOTIPO · SIN CONEXIÓN AL VEHÍCULO",language:"Idioma",system:"Ajustes del sistema",navigation:"Navegación y mapas",subtitle:"Mapa secundario en el cuadro de instrumentos",config:"Configuración",diagnostics:"Diagnóstico",originalProvider:"Navegación original",preserved:"La configuración existente no se modifica",unchanged:"Sin cambios",experimental:"Función experimental",open:"Abrir",preferences:"Preferencias de CarPlay",arm:"Permitir prueba experimental",armHelp:"Desactivado por defecto. No inicia una sesión.",activation:"Activación",manualHelp:"Solo tras confirmación y comprobaciones",manual:"Manual",mapApp:"Aplicación de navegación",othersPending:"Google Maps y Waze pendientes de validación",appleOnly:"Apple Maps (fase 1)",transport:"Conexión",transportHelp:"No se fuerza el medio de conexión",bothTransport:"USB o inalámbrica",fallback:"Restaurar navegación original",fallbackHelp:"Obligatorio al finalizar o ante un fallo",required:"Siempre",scope:"La preferencia no altera Android Auto, la pantalla central ni la navegación original. En este prototipo no se guarda ningún ajuste en el coche.",session:"Sesión del Digital Cockpit",activeSource:"Fuente activa",target:"Destino",targetValue:"Digital Cockpit",resolution:"Resolución de referencia",firmware:"Perfil objetivo",start:"Iniciar prueba",stop:"Detener prueba",wait:"Restaurando…",blocked:"Inicio no disponible",viewDiagnostics:"Ver diagnóstico",resetPrefs:"Restablecer preferencia",fixtureWarning:"Evidencias simuladas. No representan lecturas reales del receptor, del vehículo o del iPhone.",checks:"Comprobaciones",events:"Registro de sesión",privacy:"Registro sintético en memoria, limitado a 30 eventos. No recoge ubicación, VIN, identificadores del teléfono ni fotogramas.",simTitle:"Laboratorio de simulación",simHelp:"Controles exclusivos de esta maqueta; no se incluirán en el menú instalado.",resetSim:"Reiniciar simulación",scenario:"Escenario de prueba",simReady:"Canal listo",simLive:"Vídeo verificado",simDisconnect:"Desconectar",simRestore:"Restauración verificada",simFail:"Restauración no verificada",simBoot:"Arranque desconocido",attribution:"Diseño experimental de HMI+ Formentor",confirmTitle:"Iniciar prueba simulada",confirmHelp:"La prueba es una simulación local. La futura función requerirá vehículo estacionado, perfil autorizado, exclusión de Android Auto y todas las comprobaciones del gestor.",cancel:"Cancelar",confirmAction:"Iniciar simulación",
+pending:"USB67 pendiente (estado real del proyecto)",compatible:"Compatible (simulado)",aa:"Android Auto activo (simulado)",unknown:"Posición no verificada (simulado)",foreign:"Ruta no verificada (simulado)",receipt:"Recibo pendiente (simulado)",
+unavailable:"No disponible",idle:"Sin sesión",starting:"Iniciando",ready:"Preparado",live:"Mapa activo",restoring:"Restaurando",error:"Sesión finalizada por fallo",recoveryRequired:"Recuperación requerida",
+missing:"Pendiente de USB67: el perfil y los componentes del receptor no están verificados.",notParked:"Inicio bloqueado: vehículo estacionado no confirmado.",aaBusy:"Inicio bloqueado: Android Auto está utilizando la superficie.",routeUnknown:"Inicio bloqueado: propiedad de la superficie no verificada.",notEnabled:"Activa la preferencia experimental para solicitar una prueba simulada.",busySession:"Hay una sesión en curso. No se puede iniciar otra.",allowed:"Requisitos del escenario simulado verificados. Puedes solicitar una prueba manual.",recoveryRequiredReason:"No se ha verificado la recuperación. Se bloquean nuevos inicios.",startingReason:"Comprobando la sesión y esperando el canal.",readyReason:"Canal preparado. Todavía no hay vídeo presentado.",liveReason:"Vídeo actual y propiedad de la superficie confirmados en la simulación.",restoringReason:"Esperando confirmación independiente del retorno a la fuente original.",errorReason:"La restauración simulada terminó. No se reiniciará automáticamente.",
+sourceCarplay:"CarPlay (simulado)",sourceNative:"Original (simulada)",sourceAA:"Android Auto (simulado)",sourceUnknown:"No confirmada",yes:"Verificado",no:"No verificado",na:"Pendiente",
+check_profile:"Perfil de firmware",check_assets:"Activos del receptor",check_stationary:"Estacionado",check_aaClear:"Android Auto libre",check_route:"Superficie",check_gate:"Canal / gate",check_video:"Vídeo presentado",check_receipt:"Recibo limpio",
+INIT:"Simulación iniciada",SCENARIO:"Escenario seleccionado",PREF_ON:"Preferencia activada",PREF_OFF:"Preferencia desactivada",PREF_RESET:"Preferencia restablecida",START:"Solicitud de inicio confirmada",START_BLOCKED:"Solicitud bloqueada",READY:"Canal listo",LIVE:"Presentación simulada confirmada",STOP:"Parada solicitada",DISCONNECT:"Desconexión simulada",EVIDENCE_LOST:"Evidencia de vídeo incompleta",BOOT_UNKNOWN:"Identidad de arranque no confirmada",RESTORED:"Restauración verificada",RESTORE_UNVERIFIED:"Restauración no verificada"
+},
+en:{
+prototype:"PROTOTYPE · NO VEHICLE CONNECTION",language:"Language",system:"System settings",navigation:"Navigation & maps",subtitle:"Secondary map in the instrument cluster",config:"Settings",diagnostics:"Diagnostics",originalProvider:"Factory navigation",preserved:"Existing settings are preserved",unchanged:"Unchanged",experimental:"Experimental feature",open:"Open",preferences:"CarPlay preferences",arm:"Allow experimental trial",armHelp:"Off by default. Does not start a session.",activation:"Activation",manualHelp:"Only after confirmation and checks",manual:"Manual",mapApp:"Navigation app",othersPending:"Google Maps and Waze pending validation",appleOnly:"Apple Maps (phase 1)",transport:"Connection",transportHelp:"Does not force a connection type",bothTransport:"USB or wireless",fallback:"Restore factory navigation",fallbackHelp:"Mandatory after stopping or on failure",required:"Always",scope:"The preference does not change Android Auto, the central screen or factory navigation. This prototype saves no car settings.",session:"Digital Cockpit session",activeSource:"Active source",target:"Destination",targetValue:"Digital Cockpit",resolution:"Reference resolution",firmware:"Target profile",start:"Start trial",stop:"Stop trial",wait:"Restoring…",blocked:"Start unavailable",viewDiagnostics:"View diagnostics",resetPrefs:"Reset preference",fixtureWarning:"Simulated evidence. Not real readings from the receiver, car or iPhone.",checks:"Checks",events:"Session log",privacy:"Synthetic in-memory log, limited to 30 events. No location, VIN, phone identifiers or frames.",simTitle:"Simulation lab",simHelp:"These controls are exclusive to the mockup and will not be part of the installed menu.",resetSim:"Reset simulation",scenario:"Test scenario",simReady:"Channel ready",simLive:"Video verified",simDisconnect:"Disconnect",simRestore:"Restoration verified",simFail:"Restoration unverified",simBoot:"Unknown boot",attribution:"Experimental HMI+ Formentor design",confirmTitle:"Start simulated trial",confirmHelp:"This is a local simulation. The future feature requires a stationary vehicle, authorized profile, Android Auto exclusion and all session manager checks.",cancel:"Cancel",confirmAction:"Start simulation",
+pending:"USB67 pending (actual project status)",compatible:"Compatible (simulated)",aa:"Android Auto active (simulated)",unknown:"Stationary state unknown (simulated)",foreign:"Route unverified (simulated)",receipt:"Outstanding receipt (simulated)",
+unavailable:"Unavailable",idle:"No session",starting:"Starting",ready:"Ready",live:"Map active",restoring:"Restoring",error:"Session ended after fault",recoveryRequired:"Recovery required",
+missing:"USB67 pending: the receiver profile and assets are not verified.",notParked:"Start blocked: stationary vehicle not confirmed.",aaBusy:"Start blocked: Android Auto is using the surface.",routeUnknown:"Start blocked: surface ownership not verified.",notEnabled:"Enable the experimental preference to request a simulated trial.",busySession:"A session is in progress. Another cannot be started.",allowed:"Simulated requirements verified. You can request a manual trial.",recoveryRequiredReason:"Recovery has not been verified. New starts are blocked.",startingReason:"Checking the session and waiting for the channel.",readyReason:"Channel ready. No video has been presented yet.",liveReason:"Current video and surface ownership confirmed in the simulation.",restoringReason:"Waiting for independent confirmation of the original source.",errorReason:"Simulated restoration completed. It will not restart automatically.",
+sourceCarplay:"CarPlay (simulated)",sourceNative:"Factory (simulated)",sourceAA:"Android Auto (simulated)",sourceUnknown:"Unconfirmed",yes:"Verified",no:"Unverified",na:"Pending",
+check_profile:"Firmware profile",check_assets:"Receiver assets",check_stationary:"Stationary",check_aaClear:"Android Auto clear",check_route:"Surface",check_gate:"Channel / gate",check_video:"Video presented",check_receipt:"Receipt clear",
+INIT:"Simulation initialized",SCENARIO:"Scenario selected",PREF_ON:"Preference enabled",PREF_OFF:"Preference disabled",PREF_RESET:"Preference reset",START:"Start request confirmed",START_BLOCKED:"Request blocked",READY:"Channel ready",LIVE:"Simulated presentation confirmed",STOP:"Stop requested",DISCONNECT:"Simulated disconnection",EVIDENCE_LOST:"Incomplete video evidence",BOOT_UNKNOWN:"Boot identity unconfirmed",RESTORED:"Restoration verified",RESTORE_UNVERIFIED:"Restoration unverified"
+}};
+const $=id=>document.getElementById(id);
+let state=MenuModel.initial(), language="es", page="config";
+const t=key=>dict[language][key]||dict.en[key]||key;
+const send=a=>{state=MenuModel.reduce(state,a);render();};
+const simulated=(type,extra={})=>send({type,ticket:state.ticket,seq:state.sequence+1,...extra});
+function switchPage(p) {page=p;render();}
+function render(){
+  document.documentElement.lang=language;
+  document.querySelectorAll("[data-t]").forEach(el=>{el.textContent=t(el.dataset.t)});
+  const v=MenuModel.view(state),phase=state.phase;
+  const tone=phase==="live"||phase==="idle"&&v.startAllowed?"ok":phase==="recoveryRequired"||phase==="error"?"bad":"warn";
+  $("status").textContent=t(phase);$("status").dataset.tone=tone;
+  $("sessionTitle").textContent=t(phase);
+  const specific={starting:"startingReason",ready:"readyReason",live:"liveReason",restoring:"restoringReason",recoveryRequired:"recoveryRequiredReason",error:"errorReason"};
+  const reason=specific[phase]||v.reason||"allowed";
+  $("sessionDetail").textContent=t(reason);
+  $("notice").textContent=t(reason);$("notice").dataset.tone=tone;
+  $("activeSource").textContent=t(v.source);$("armed").checked=state.prefs.allowTrial;$("armed").disabled=v.locked||state.pending;
+  $("mainAction").textContent=t(v.active?"stop":phase==="restoring"?"wait":v.startAllowed?"start":"blocked");
+  $("mainAction").disabled=!v.active&&!v.startAllowed;$("mainAction").classList.toggle("secondary",v.active);
+  $("resetPrefs").disabled=v.locked||state.pending||!state.prefs.allowTrial;
+  $("heading").textContent=page==="navigation"?t("navigation"):"CarPlay Digital Cockpit";
+  for(const id of ["lastCrumbSep","lastCrumb","status","tabs"])$(id).hidden=page==="navigation";
+  $("config").hidden=page!=="config";$("diag").hidden=page!=="diag";$("navigationPage").hidden=page!=="navigation";
+  $("tab-config").setAttribute("aria-selected",String(page==="config"));$("tab-diag").setAttribute("aria-selected",String(page==="diag"));
+  $("tab-config").tabIndex=page==="diag"?-1:0;$("tab-diag").tabIndex=page==="diag"?0:-1;
+  $("checks").replaceChildren(...Object.entries(v.checks).map(([k,val])=>{
+    const row=document.createElement("div");row.className="row";
+    const text=document.createElement("span");text.textContent=t("check_"+k);
+    const status=document.createElement("span");status.className="check";status.dataset.answer=val===true?"yes":val===false?"no":"na";status.textContent=t(status.dataset.answer);
+    row.append(text,status);return row;
+  }));
+  $("events").replaceChildren(...state.events.slice().reverse().map(e=>{
+    const li=document.createElement("li"),num=document.createElement("span"),detail=document.createElement("div"),name=document.createElement("strong"),code=document.createElement("code");
+    num.className="eventnum";num.textContent=String(e.n).padStart(2,"0");name.textContent=t(e.code);code.textContent=e.code;detail.append(name,code);li.append(num,detail);return li;
+  }));
+  $("fixture").replaceChildren(...Object.keys(MenuModel.fixtures).map(k=>{const o=document.createElement("option");o.value=k;o.textContent=t(k);return o}));
+  $("fixture").value=state.fixture;$("fixture").disabled=v.locked||state.pending;
+  $("ready").disabled=phase!=="starting";$("live").disabled=phase!=="ready";$("disconnect").disabled=!v.active;
+  $("restore").disabled=$("fail").disabled=phase!=="restoring";$("loseBoot").disabled=!v.active&&phase!=="restoring";
+}
+$("lang").onchange=e=>{language=e.target.value==="en"?"en":"es";render()};
+$("armed").onchange=e=>send({type:"arm",value:e.target.checked});
+$("resetPrefs").onclick=()=>send({type:"resetPrefs"});
+$("navBack").onclick=()=>switchPage("navigation");
+$("openMenu").onclick=()=>switchPage("config");
+$("tab-config").onclick=()=>switchPage("config");
+$("tab-diag").onclick=$("diagnosticShortcut").onclick=()=>switchPage("diag");
+for(const id of ["tab-config","tab-diag"])$(id).onkeydown=e=>{if(["ArrowLeft","ArrowRight","Home","End"].includes(e.key)){e.preventDefault();const p=e.key==="Home"?"config":e.key==="End"?"diag":page==="diag"?"config":"diag";switchPage(p);$("tab-"+p).focus()}};
+$("mainAction").onclick=()=>{if(MenuModel.view(state).active){send({type:"stop"});return}send({type:"ask"});if(state.pending)$("confirm").showModal()};
+$("cancel").onclick=()=>{send({type:"cancel"});$("confirm").close()};
+$("confirm").addEventListener("cancel",()=>send({type:"cancel"}));
+$("confirmed").onclick=()=>{send({type:"confirm"});$("confirm").close()};
+$("fixture").onchange=e=>send({type:"fixture",value:e.target.value});
+$("resetSim").onclick=()=>{if($("confirm").open)$("confirm").close();state=MenuModel.initial();page="config";render()};
+$("ready").onclick=()=>simulated("ready",{gate:true,native:true});
+$("live").onclick=()=>simulated("live",{gate:true,owner:true,video:true,generation:true,presented:true,fresh:true});
+$("disconnect").onclick=()=>simulated("disconnect");
+$("restore").onclick=()=>simulated("recovered",{boot:true,guard:true,released:true,native:true,receipt:true,unaffected:true,after:true});
+$("fail").onclick=()=>simulated("recovered",{native:false});
+$("loseBoot").onclick=()=>simulated("boot");
+render();
+</script>
+</body></html>
