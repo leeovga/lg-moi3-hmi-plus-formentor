@@ -1,0 +1,218 @@
+--- a/docs/carplay-receiver-adapter/ReceiverContract.java
++++ b/docs/carplay-receiver-adapter/ReceiverContract.java
+@@ -103,6 +103,7 @@
+     }
+     public static final class Preflight {
+         public final long version;
++        public final GuidanceProtection.Evidence guidance;
+         public final Environment environment;
+         public final Capabilities capabilities;
+         public final Proof fresh,transportVerified,ownershipVerified,parked,aaClear,receiptClear,gateAbsent;
+@@ -110,7 +111,12 @@
+         public final Ownership owner;
+         public Preflight(long version,Environment e,Capabilities caps,Proof fresh,Proof transportVerified,Proof ownershipVerified,Proof parked,Proof aaClear,
+                          Proof receiptClear,Proof gateAbsent,Route route,Ownership owner){
++            this(version,e,caps,fresh,transportVerified,ownershipVerified,parked,aaClear,receiptClear,gateAbsent,route,owner,null);
++        }
++        public Preflight(long version,Environment e,Capabilities caps,Proof fresh,Proof transportVerified,Proof ownershipVerified,Proof parked,Proof aaClear,
++                         Proof receiptClear,Proof gateAbsent,Route route,Ownership owner,GuidanceProtection.Evidence guidance){
+             if(!version(version))throw new IllegalArgumentException("invalid evidence version");
++            this.guidance=guidance;
+             this.version=version;environment=e;capabilities=nn(caps);this.fresh=nn(fresh);this.transportVerified=nn(transportVerified);this.ownershipVerified=nn(ownershipVerified);
+             this.parked=nn(parked);this.aaClear=nn(aaClear);this.receiptClear=nn(receiptClear);this.gateAbsent=nn(gateAbsent);
+             this.route=nn(route);this.owner=nn(owner);
+@@ -118,16 +124,17 @@
+         public boolean sameContext(Preflight p){
+             return p!=null&&Objects.equals(environment,p.environment)&&capabilities.equals(p.capabilities)&&fresh==p.fresh
+                 &&transportVerified==p.transportVerified&&ownershipVerified==p.ownershipVerified&&parked==p.parked&&aaClear==p.aaClear&&receiptClear==p.receiptClear
+-                &&gateAbsent==p.gateAbsent&&route==p.route&&owner==p.owner;
++                &&gateAbsent==p.gateAbsent&&route==p.route&&owner==p.owner
++                &&GuidanceProtection.sameContext(guidance,p.guidance)&&GuidanceProtection.baseline(this)==GuidanceProtection.baseline(p);
+         }
+-        public boolean same(Preflight p){return p!=null&&version==p.version&&sameContext(p);}
++        public boolean same(Preflight p){return p!=null&&version==p.version&&sameContext(p)&&Objects.equals(guidance,p.guidance);}
+         public boolean verifiedContext(){return fresh==YES&&capabilities.profile(environment)&&transportVerified==YES;}
+         public boolean nativeClear(){return verifiedContext()&&ownershipVerified==YES&&route==Route.NATIVE&&owner==Ownership.UNOWNED&&receiptClear==YES&&gateAbsent==YES;}
+-        public boolean admissible(){return nativeClear()&&capabilities.assets(environment)&&parked==YES&&aaClear==YES;}
++        public boolean admissible(){return nativeClear()&&capabilities.assets(environment)&&parked==YES&&aaClear==YES&&GuidanceProtection.baseline(this);}
+         public Admission admission(){
+             if(fresh!=YES)return Admission.unknown();
+             Proof profile=capabilities.profile(environment)?YES:UNKNOWN;
+-            Proof assets=capabilities.assets(environment)&&transportVerified==YES?YES:UNKNOWN;
++            Proof assets=capabilities.assets(environment)&&transportVerified==YES&&GuidanceProtection.baseline(this)?YES:UNKNOWN;
+             Proof nativeFree=verifiedContext()&&ownershipVerified==YES&&route==Route.NATIVE&&owner==Ownership.UNOWNED&&gateAbsent==YES?YES:UNKNOWN;
+             return new Admission(profile,assets,parked,aaClear,nativeFree,receiptClear);
+         }
+@@ -198,6 +205,7 @@
+     }
+     public static final class Observation {
+         public final long version,activeGeneration;
++        public final GuidanceProtection.Evidence guidance;
+         public final Environment environment;
+         public final Lease lease;
+         public final Proof fresh,identityVerified,ownershipVerified,linkConnected,gate,parked,aaClear,integrity;
+@@ -208,7 +216,13 @@
+         public Observation(long version,Environment e,Lease lease,Proof fresh,Proof identityVerified,Proof ownershipVerified,
+                            Proof linkConnected,Proof gate,Proof parked,Proof aaClear,Proof integrity,
+                            Ownership owner,Route route,Guard guard,long generation,Video video){
++            this(version,e,lease,fresh,identityVerified,ownershipVerified,linkConnected,gate,parked,aaClear,integrity,owner,route,guard,generation,video,null);
++        }
++        public Observation(long version,Environment e,Lease lease,Proof fresh,Proof identityVerified,Proof ownershipVerified,
++                           Proof linkConnected,Proof gate,Proof parked,Proof aaClear,Proof integrity,
++                           Ownership owner,Route route,Guard guard,long generation,Video video,GuidanceProtection.Evidence guidance){
+             if(!version(version))throw new IllegalArgumentException("invalid evidence version");
++            this.guidance=guidance;
+             this.version=version;environment=e;this.lease=lease;this.fresh=nn(fresh);this.identityVerified=nn(identityVerified);
+             this.ownershipVerified=nn(ownershipVerified);this.linkConnected=nn(linkConnected);this.gate=nn(gate);this.parked=nn(parked);
+             this.aaClear=nn(aaClear);this.integrity=nn(integrity);this.owner=nn(owner);this.route=nn(route);this.guard=nn(guard);
+@@ -221,11 +235,12 @@
+             return o!=null&&version==o.version&&Objects.equals(environment,o.environment)&&Objects.equals(lease,o.lease)
+                 &&fresh==o.fresh&&identityVerified==o.identityVerified&&ownershipVerified==o.ownershipVerified&&linkConnected==o.linkConnected
+                 &&gate==o.gate&&parked==o.parked&&aaClear==o.aaClear&&integrity==o.integrity&&owner==o.owner&&route==o.route
+-                &&guard==o.guard&&activeGeneration==o.activeGeneration&&Objects.equals(video,o.video);
++                &&guard==o.guard&&activeGeneration==o.activeGeneration&&Objects.equals(video,o.video)&&Objects.equals(guidance,o.guidance);
+         }
+     }
+     public static final class Readback {
+         public final Order restore;
++        public final GuidanceProtection.Evidence guidance;
+         public final long version;
+         public final Environment environment;
+         public final RecoveryState state;
+@@ -235,6 +250,12 @@
+         public Readback(Order restore,long version,Environment e,RecoveryState state,Proof fresh,Proof identityVerified,
+                         Proof afterRestore,Proof guardStopped,Proof receiverReleased,Proof receiptClear,Proof othersUnchanged,
+                         Proof gateAbsent,Ownership owner,Route route){
++            this(restore,version,e,state,fresh,identityVerified,afterRestore,guardStopped,receiverReleased,receiptClear,othersUnchanged,gateAbsent,owner,route,null);
++        }
++        public Readback(Order restore,long version,Environment e,RecoveryState state,Proof fresh,Proof identityVerified,
++                        Proof afterRestore,Proof guardStopped,Proof receiverReleased,Proof receiptClear,Proof othersUnchanged,
++                        Proof gateAbsent,Ownership owner,Route route,GuidanceProtection.Evidence guidance){
++            this.guidance=guidance;
+             this.restore=nn(restore);this.version=version;environment=e;this.state=nn(state);this.fresh=nn(fresh);
+             this.identityVerified=nn(identityVerified);this.afterRestore=nn(afterRestore);this.guardStopped=nn(guardStopped);
+             this.receiverReleased=nn(receiverReleased);this.receiptClear=nn(receiptClear);this.othersUnchanged=nn(othersUnchanged);
+@@ -243,11 +264,11 @@
+         public boolean correlated(Order expected){return expected.same(restore)&&version>expected.expectedVersion&&fresh==YES
+             &&identityVerified==YES&&expected.key.environment.equals(environment)&&environment.supported()&&afterRestore==YES;}
+         public boolean restored(Order expected){return correlated(expected)&&state==RecoveryState.COMPLETE&&guardStopped==YES
+-            &&receiverReleased==YES&&receiptClear==YES&&othersUnchanged==YES&&gateAbsent==YES&&owner==Ownership.UNOWNED&&route==Route.NATIVE;}
++            &&receiverReleased==YES&&receiptClear==YES&&othersUnchanged==YES&&gateAbsent==YES&&owner==Ownership.UNOWNED&&route==Route.NATIVE&&GuidanceProtection.restored(this);}
+         public boolean same(Readback r){return r!=null&&restore.same(r.restore)&&version==r.version&&Objects.equals(environment,r.environment)
+             &&state==r.state&&fresh==r.fresh&&identityVerified==r.identityVerified&&afterRestore==r.afterRestore
+             &&guardStopped==r.guardStopped&&receiverReleased==r.receiverReleased&&receiptClear==r.receiptClear&&othersUnchanged==r.othersUnchanged
+-            &&gateAbsent==r.gateAbsent&&owner==r.owner&&route==r.route;}
++            &&gateAbsent==r.gateAbsent&&owner==r.owner&&route==r.route&&Objects.equals(guidance,r.guidance);}
+     }
+     /** Package-private offline extension point: no native implementation is supplied.
+      * START/RESTORE must be conditional and at most once under the owner's lock.
+--- a/docs/carplay-receiver-adapter/OfflineReceiverAdapter.java
++++ b/docs/carplay-receiver-adapter/OfflineReceiverAdapter.java
+@@ -57,7 +57,7 @@
+         publish(Phase.RECOVERY_REQUIRED,Source.UNKNOWN,reason,Admission.unknown(),UNKNOWN,NO,false);
+     }
+     private Admission activeAdmission(Observation o){
+-        return new Admission(YES,o.integrity==YES?YES:UNKNOWN,o.parked,o.aaClear,UNKNOWN,UNKNOWN);
++        return new Admission(YES,o.integrity==YES&&GuidanceProtection.active(o)?YES:UNKNOWN,o.parked,o.aaClear,UNKNOWN,UNKNOWN);
+     }
+     private long time(){
+         long now=monotonic.getAsLong();
+@@ -112,7 +112,7 @@
+         if((current.phase==Phase.STARTING||current.phase==Phase.READY)&&elapsed(startedAt,handshakeBudget)){
+             beginRestore(o,null,Reason.TIMEOUT);return;
+         }
+-        if(o.linkConnected!=YES||o.parked!=YES||o.aaClear!=YES){
++        if(o.linkConnected!=YES||o.parked!=YES||o.aaClear!=YES||!GuidanceProtection.active(o)){
+             beginRestore(o,null,o.linkConnected==NO?Reason.DISCONNECTED:Reason.EVIDENCE_LOST);return;
+         }
+         boolean guarded=o.guard==Guard.READY||o.guard==Guard.RUNNING;
+@@ -150,7 +150,7 @@
+             // and independently unchanged owned evidence permits another
+             // manual request. Automatic safety restoration never retries.
+             Observation after=backend.observe(lease);
+-            if(manual!=null&&after!=null&&after.same(observation)&&after.owns(lease)&&after.integrity==YES){
++            if(manual!=null&&after!=null&&after.same(observation)&&after.owns(lease)&&after.integrity==YES&&GuidanceProtection.active(after)){
+                 restoreOrder=null;
+                 disposition=new Disposition(manual.id,Action.STOP,Outcome.REJECTED,revision+1,key.binding);
+                 publish(current.phase,current.source,Reason.ADMISSION_BLOCKED,activeAdmission(after),YES,current.liveEvidence,true);
+--- a/docs/carplay-receiver-adapter/FixtureReceiver.java
++++ b/docs/carplay-receiver-adapter/FixtureReceiver.java
+@@ -6,6 +6,7 @@
+ import static moi3.performance.carplaycontract.SessionContract.*;
+ import static moi3.performance.carplaycontract.SessionContract.Proof.*;
+ import static moi3.performance.carplaycontract.ReceiverContract.*;
++import static moi3.performance.carplaycontract.GuidanceProtection.*;
+ 
+ /**
+  * Entirely synthetic backend. Conditional apply simulates the native owner's
+@@ -37,6 +38,17 @@
+     Runnable beforeApply,beforeObserve,beforePreflight;
+     int observeCountdown,preflightCountdown;
+     int startCalls,restoreCalls,starts,restores,reads;
++    Navigation navigation=Navigation.ACTIVE_ROUTE;
++    Proof guidanceFresh=YES,independent=YES,provider=YES,instruments=YES,warnings=YES,unobscured=YES,arrow=YES,distance=YES,maneuver=YES,noStale=YES;
++    boolean omitGuidance;
++    long guidanceVersionOffset;
++    Evidence guidance(Stage stage,Environment e,Lease l,long v,long serial){
++        return omitGuidance||e==null?null:new Evidence(stage,e,l,v+guidanceVersionOffset,serial,navigation,guidanceFresh,independent,provider,
++            instruments,warnings,unobscured,arrow,distance,maneuver,noStale);
++    }
++    static Evidence good(Stage stage,Environment e,Lease l,long v,long serial){
++        return e==null?null:new Evidence(stage,e,l,v,serial,Navigation.ACTIVE_ROUTE,YES,YES,YES,YES,YES,YES,YES,YES,YES,YES);
++    }
+     FixtureReceiver(Transport transport){environment=env(transport);}
+     static Environment env(Transport t){
+         return new Environment("fixture-boot",PLATFORM,PROFILE,TRAIN,HMI,"fixture-inventory",
+@@ -51,7 +63,7 @@
+         reads++;
+         if(beforePreflight!=null&&--preflightCountdown==0){Runnable hook=beforePreflight;beforePreflight=null;hook.run();}
+         if(failPreflight)throw new IllegalStateException("fixture preflight unavailable");
+-        return new Preflight(version,environment,caps,fresh,transportVerified,ownershipVerified,parked,aaClear,receipt,gateAbsent,route,owner);
++        return new Preflight(version,environment,caps,fresh,transportVerified,ownershipVerified,parked,aaClear,receipt,gateAbsent,route,owner,guidance(Stage.BASELINE,environment,null,version,0));
+     }
+     @Override public synchronized Reply apply(Order order){
+         if(order.kind==Kind.START)startCalls++;else restoreCalls++;
+@@ -97,7 +109,7 @@
+     synchronized void setObservation(Guard guard,Route currentRoute,Proof connected,Proof gate,long generation,Video video){
+         change();route=currentRoute;
+         observed=new Observation(version,environment,lease,fresh,YES,ownershipVerified,connected,gate,parked,aaClear,YES,
+-            owner,currentRoute,guard,generation,video);
++            owner,currentRoute,guard,generation,video,guidance(Stage.ACTIVE,environment,lease,version,0));
+     }
+     synchronized void ready(){setObservation(Guard.READY,Route.NATIVE,YES,YES,0,null);}
+     synchronized Video video(long gen,long seq){return new Video(lease,gen,seq,Codec.H264,WIDTH,HEIGHT,YES,YES,YES,YES);}
+@@ -109,7 +121,7 @@
+     synchronized void complete(){
+         if(restore==null)throw new AssertionError("restore not requested");
+         change();
+-        recovery=new Readback(restore,version,environment,RecoveryState.COMPLETE,YES,YES,YES,YES,YES,YES,YES,YES,Ownership.UNOWNED,Route.NATIVE);
++        recovery=new Readback(restore,version,environment,RecoveryState.COMPLETE,fresh,YES,YES,YES,YES,YES,YES,YES,Ownership.UNOWNED,Route.NATIVE,guidance(Stage.RESTORED,environment,lease,version,restore.serial));
+         lease=null;observed=null;restore=null;restitutionInputs(true);
+     }
+     synchronized void override(Readback value){recovery=value;version=Math.max(version,value.version);}
+--- a/docs/carplay-receiver-adapter/ReceiverAdapterTest.java
++++ b/docs/carplay-receiver-adapter/ReceiverAdapterTest.java
+@@ -77,12 +77,12 @@
+     }
+     private static Observation obs(Observation o,long version,Environment e,Lease l,Proof fresh,Proof identity,Proof owned,
+                                    Ownership owner,Route route,Proof gate,Guard guard,long gen,Video v,Proof integrity){
+-        return new Observation(version,e,l,fresh,identity,owned,o.linkConnected,gate,o.parked,o.aaClear,integrity,owner,route,guard,gen,v);
++        return new Observation(version,e,l,fresh,identity,owned,o.linkConnected,gate,o.parked,o.aaClear,integrity,owner,route,guard,gen,v,FixtureReceiver.good(GuidanceProtection.Stage.ACTIVE,e,l,version,0));
+     }
+     private static Readback readback(Readback r,Order order,long version,RecoveryState state,Environment e,int lost){
+         Proof[] p={YES,YES,YES,YES,YES,YES,YES,YES};
+         if(lost>=0)p[lost]=UNKNOWN;
+-        return new Readback(order,version,e,state,p[0],p[1],p[2],p[3],p[4],p[5],p[6],p[7],Ownership.UNOWNED,Route.NATIVE);
++        return new Readback(order,version,e,state,p[0],p[1],p[2],p[3],p[4],p[5],p[6],p[7],Ownership.UNOWNED,Route.NATIVE,FixtureReceiver.good(GuidanceProtection.Stage.RESTORED,e,order.lease,version,order.serial));
+     }
+     private static void waitPhase(LocalPort port,Phase expected)throws InterruptedException{
+         long deadline=System.nanoTime()+TimeUnit.SECONDS.toNanos(5);
+@@ -378,7 +378,7 @@
+                     if(wrong.equals("causality"))ver=order.expectedVersion;
+                     if(wrong.equals("timeout"))state=RecoveryState.FAILED;if(wrong.equals("equivocation"))ver=r.version;
+                     if(wrong.equals("foreignOwner"))owner=Ownership.FOREIGN;if(wrong.equals("foreignRoute"))route=Route.OTHER;
+-                    h.backend.override(new Readback(order,ver,e,state,YES,YES,YES,YES,YES,YES,YES,YES,owner,route));
++                    h.backend.override(new Readback(order,ver,e,state,YES,YES,YES,YES,YES,YES,YES,YES,owner,route,FixtureReceiver.good(GuidanceProtection.Stage.RESTORED,e,order.lease,ver,order.serial)));
+                     h.pump();h.locked();check(h.backend.restoreCalls==1,"no receipt or repeat");
+                 }
+             });
