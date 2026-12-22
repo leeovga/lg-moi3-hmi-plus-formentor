@@ -95,3 +95,9 @@ See [CATALOG-PROXIMITY.md](CATALOG-PROXIMITY.md) for the read-only, pinned USB19
 catalog investigation, six exact DSI/RSI declarations and the reason the
 standard observation sweep excludes them. This is static evidence only;
 it does not alter the provider or vehicle-test gates.
+
+### Projection visibility and stream parameters
+
+See [CATALOG-PROJECTION.md](CATALOG-PROJECTION.md) for the exact ASL/DSI
+declaration inventory and isolated stream-evidence comparison contract.
+No measurement of the actual display or resize capability is implied.
