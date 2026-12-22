@@ -63,6 +63,8 @@ jobs:
           python3 -B docs/carplay-fullscreen/native-discovery/test_discover_native.py
           python3 -B docs/carplay-fullscreen/usb19/test_audit_usb19.py
           python3 -B docs/carplay-fullscreen/bench/test_qualify_trace.py
+          python3 -B docs/carplay-fullscreen/vehicle-evidence/test_review_exports.py
+          python3 -B docs/carplay-fullscreen/proximity-probe/test-probe.py
       - name: Explicit boundary of this verification
         if: always()
         run: |
