@@ -5,6 +5,7 @@ Never package them or mistake them for authentic Java/ARM provider classes.
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import tempfile
 
 root=Path(__file__).resolve().parent
@@ -44,3 +45,6 @@ with tempfile.TemporaryDirectory(prefix="moi3-probe-test-") as tmp:
     print("Verified",len(classes),"test-only classes at major version 52",flush=True)
     subprocess.run(["java","-cp",str(out),"moi3.fullscreen.diagnostic.GlobalProximityProbeTest"],check=True)
     subprocess.run(["java","-cp",str(out),"moi3.fullscreen.diagnostic.HostProximitySessionTest"],check=True)
+
+# Preflight regression tests use explicitly synthetic supplier JARs, never stock.
+subprocess.run([sys.executable,"-B",str(root/"test_verify_provider.py")],check=True)

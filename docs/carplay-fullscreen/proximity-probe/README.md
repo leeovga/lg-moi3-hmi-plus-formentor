@@ -86,3 +86,5 @@ La autenticación, capacidad de redimensionado y recuperación siguen separadas.
 ## Continuación del host
 
 [Contrato de vida del host y pruebas adicionales](HOST-INTEGRATION.md).
+
+[Verificador offline de las dependencias originales](PROVIDER-PREFLIGHT.md).
