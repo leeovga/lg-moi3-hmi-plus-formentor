@@ -48,3 +48,6 @@ with tempfile.TemporaryDirectory(prefix="moi3-probe-test-") as tmp:
 
 # Preflight regression tests use explicitly synthetic supplier JARs, never stock.
 subprocess.run([sys.executable,"-B",str(root/"test_verify_provider.py")],check=True)
+
+# Catalog regression tests check declarations only; no runtime binding.
+subprocess.run([sys.executable,"-B",str(root/"test_catalog_proximity.py")],check=True)

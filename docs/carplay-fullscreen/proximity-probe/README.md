@@ -88,3 +88,10 @@ La autenticación, capacidad de redimensionado y recuperación siguen separadas.
 [Contrato de vida del host y pruebas adicionales](HOST-INTEGRATION.md).
 
 [Verificador offline de las dependencias originales](PROVIDER-PREFLIGHT.md).
+
+### Alternative proximity declarations
+
+See [CATALOG-PROXIMITY.md](CATALOG-PROXIMITY.md) for the read-only, pinned USB19
+catalog investigation, six exact DSI/RSI declarations and the reason the
+standard observation sweep excludes them. This is static evidence only;
+it does not alter the provider or vehicle-test gates.
