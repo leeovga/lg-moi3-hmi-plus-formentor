@@ -27,7 +27,7 @@ de.vw.mib.datapool.GlobalAslDatapool getGlobalAslDatapool();
 }
 with tempfile.TemporaryDirectory(prefix="moi3-probe-test-") as tmp:
     base=Path(tmp);out=base/"classes";out.mkdir()
-    sources=[root/"GlobalProximityProbe.java",root/"Moi3ProximitySource.java",root/"GlobalProximityProbeTest.java",root/"HostProximitySession.java",root/"HostProximitySessionTest.java",root.parent/"controller"/"FullscreenController.java",root/"ProjectionStreamEvidence.java",root/"ProjectionStreamEvidenceTest.java",root/"CompositionEvidence.java",root/"CompositionEvidenceTest.java"]
+    sources=[root/"GlobalProximityProbe.java",root/"Moi3ProximitySource.java",root/"GlobalProximityProbeTest.java",root/"HostProximitySession.java",root/"HostProximitySessionTest.java",root.parent/"controller"/"FullscreenController.java",root/"ProjectionStreamEvidence.java",root/"ProjectionStreamEvidenceTest.java",root/"CompositionEvidence.java",root/"CompositionEvidenceTest.java",root/"CorrelatedEvidence.java",root/"CorrelatedEvidenceTest.java"]
     for path,body in fixtures.items():
         p=base/"fixture-signatures"/path;p.parent.mkdir(parents=True,exist_ok=True)
         p.write_text(body,encoding="utf-8");sources.append(p)
@@ -47,6 +47,7 @@ with tempfile.TemporaryDirectory(prefix="moi3-probe-test-") as tmp:
     subprocess.run(["java","-cp",str(out),"moi3.fullscreen.diagnostic.HostProximitySessionTest"],check=True)
     subprocess.run(["java","-cp",str(out),"moi3.fullscreen.fixture.ProjectionStreamEvidenceTest"],check=True)
     subprocess.run(["java","-cp",str(out),"moi3.fullscreen.fixture.CompositionEvidenceTest"],check=True)
+    subprocess.run(["java","-cp",str(out),"moi3.fullscreen.fixture.CorrelatedEvidenceTest"],check=True)
 
 # Preflight regression tests use explicitly synthetic supplier JARs, never stock.
 subprocess.run([sys.executable,"-B",str(root/"test_verify_provider.py")],check=True)

@@ -107,3 +107,10 @@ No measurement of the actual display or resize capability is implied.
 See [CATALOG-COMPOSITION.md](CATALOG-COMPOSITION.md) for the owner-reported
 factory UI observation, 22 exact RSI display-management declarations, isolated
 surface-comparison contract and remaining provider/renderer gates.
+
+### FS09–FS12 correlated diagnostic and remaining admission criteria
+
+See [CORRELATED-EVIDENCE.md](CORRELATED-EVIDENCE.md) for the combined
+projection, composition and callback comparison, actual provider preflight
+result and the explicit distinction between offline progress and a vehicle
+test. No supplier integration, installer, or vehicle permission is implied.
