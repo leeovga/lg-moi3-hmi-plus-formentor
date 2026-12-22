@@ -26,7 +26,7 @@ de.vw.mib.datapool.GlobalAslDatapool getGlobalAslDatapool();
 }
 with tempfile.TemporaryDirectory(prefix="moi3-probe-test-") as tmp:
     base=Path(tmp);out=base/"classes";out.mkdir()
-    sources=[root/"GlobalProximityProbe.java",root/"Moi3ProximitySource.java",root/"GlobalProximityProbeTest.java"]
+    sources=[root/"GlobalProximityProbe.java",root/"Moi3ProximitySource.java",root/"GlobalProximityProbeTest.java",root/"HostProximitySession.java",root/"HostProximitySessionTest.java"]
     for path,body in fixtures.items():
         p=base/"fixture-signatures"/path;p.parent.mkdir(parents=True,exist_ok=True)
         p.write_text(body,encoding="utf-8");sources.append(p)
@@ -43,3 +43,4 @@ with tempfile.TemporaryDirectory(prefix="moi3-probe-test-") as tmp:
         raise SystemExit("Expected Java 8 bytecode")
     print("Verified",len(classes),"test-only classes at major version 52",flush=True)
     subprocess.run(["java","-cp",str(out),"moi3.fullscreen.diagnostic.GlobalProximityProbeTest"],check=True)
+    subprocess.run(["java","-cp",str(out),"moi3.fullscreen.diagnostic.HostProximitySessionTest"],check=True)

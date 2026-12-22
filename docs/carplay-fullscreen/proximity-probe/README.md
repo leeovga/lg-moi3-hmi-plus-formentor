@@ -82,3 +82,7 @@ No confundir la prueba de las firmas de prueba con enlace/ejecución ARM.
 El ensayo de proximidad no exige modificar geometría, touch, cámara, cuadros,
 alertas, ajustes de seguridad, Android Auto o mapa del Digital Cockpit.
 La autenticación, capacidad de redimensionado y recuperación siguen separadas.
+
+## Continuación del host
+
+[Contrato de vida del host y pruebas adicionales](HOST-INTEGRATION.md).
