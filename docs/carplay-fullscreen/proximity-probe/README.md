@@ -101,3 +101,9 @@ it does not alter the provider or vehicle-test gates.
 See [CATALOG-PROJECTION.md](CATALOG-PROJECTION.md) for the exact ASL/DSI
 declaration inventory and isolated stream-evidence comparison contract.
 No measurement of the actual display or resize capability is implied.
+
+### FS05 and display composition
+
+See [CATALOG-COMPOSITION.md](CATALOG-COMPOSITION.md) for the owner-reported
+factory UI observation, 22 exact RSI display-management declarations, isolated
+surface-comparison contract and remaining provider/renderer gates.

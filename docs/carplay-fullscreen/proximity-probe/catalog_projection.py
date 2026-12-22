@@ -50,27 +50,28 @@ for key, (_, typ) in EXPECTED.items():
 # do not infer a subscription API or any implementation from their names.
 ASL_OWNER = ASL.replace(".", "/")
 
-def parse_projection(data):
+def parse_projection(data, expected=EXPECTED):
     need(len(data)<=MAX_CATALOG, "catalog size")
     lines=data.decode("utf-8").splitlines()
     need(lines and lines[0]=="# data-monitor-catalog-v1" and len(lines)-1<=MAX_ROWS, "catalog header or limit")
-    ids=set(); found={}
+    ids=set(); found={}; admitted=0
     for line in lines[1:]:
         p=line.split("\t")
         need(len(p)==10 and p[0] and p[0] not in ids, "invalid declaration")
         ids.add(p[0]); need(p[8] in ("0","1") and p[9] in ("0","1"),"invalid flags")
         key=tuple(p[1:6])
-        if key not in EXPECTED: continue
-        label, typ=EXPECTED[key]
+        if key not in expected: continue
+        label, typ=expected[key]
         need(typ==p[6] and label not in found,"signature drift or duplicate")
         found[label]={"vehicle":p[8]=="1","provider":p[9]=="1"}
-    need(len(found)==len(EXPECTED),"incomplete projection declarations")
+        admitted+=int(p[8]=="1" and key[0] in ("DSI","ASL client API"))
+    need(len(found)==len(expected),"incomplete catalog declarations")
     return {"catalog_rows":len(ids),"matched_declarations":len(found),"declarations":found,
-            "logger_group_admission_count":sum(x["vehicle"] for x in found.values()),
+            "logger_group_admission_count":admitted,
             "evidence":"STATIC_DECLARATIONS_ONLY","vehicle_test_allowed":False,
             "native_resize_verified":False,"actual_geometry_verified":False}
 
-def scan_overlay(data):
+def scan_overlay(data, owners=OWNERS, members=MEMBERS, nested_owner=ASL_OWNER):
     count=0; type_refs=0; member_refs=0; name_only=0; asl_nested_refs=0; defined=0
     with zipfile.ZipFile(io.BytesIO(data)) as jar:
         infos=jar.infolist()
@@ -86,34 +87,37 @@ def scan_overlay(data):
             src,symbols=parse_class(jar.read(i))
             need(n==src+".class","class path mismatch")
             count+=1
-            if src in OWNERS or src.startswith(ASL_OWNER+"$"): defined+=1
+            if src in owners or (nested_owner is not None and src.startswith(nested_owner+"$")): defined+=1
             for owner,name,kind,descriptor in set(symbols):
-                if kind=="class-ref" and owner in OWNERS: type_refs+=1
-                if kind in ("method-ref","field-ref") and (owner,name) in MEMBERS:
-                    if MEMBERS[(owner,name)]==(kind,descriptor): member_refs+=1
+                if kind=="class-ref" and owner in owners: type_refs+=1
+                if kind in ("method-ref","field-ref") and (owner,name) in members:
+                    if members[(owner,name)]==(kind,descriptor): member_refs+=1
                     else: name_only+=1
-                if kind in ("class-ref","method-ref","field-ref") and owner.startswith(ASL_OWNER+"$"): asl_nested_refs+=1
+                if kind in ("class-ref","method-ref","field-ref") and nested_owner is not None and owner.startswith(nested_owner+"$"): asl_nested_refs+=1
     return {"classes":count,"candidate_type_refs":type_refs,"candidate_member_refs":member_refs,
             "candidate_name_only_refs":name_only,"asl_nested_refs":asl_nested_refs,"candidate_definitions":defined}
 
-def audit(path):
+def audit_with(path, parser, scanner):
     need(Path(path).stat().st_size<=MAX_TOTAL,"reference ZIP limit")
     with zipfile.ZipFile(path) as z:
         a=Archive(z); summary=validate_reference(a)
         need(a.json(BASE+"manifest.json")["main_jar_sha256"]==USB19_MAIN_SHA256,"reference main differs")
         jar=a.read(BASE+"modules/datamonitor.jar")
         need(sha(jar)==MODULE_SHA256,"reference module differs")
-        report=parse_projection(read_catalog(jar))
-        scans=[scan_overlay(a.read(BASE+"modules/"+m+".jar")) for m in sorted(REQUIRED_MODULES)]
+        report=parser(read_catalog(jar))
+        scans=[scanner(a.read(BASE+"modules/"+m+".jar")) for m in sorted(REQUIRED_MODULES)]
         report["overlays_scanned"]=len(scans)
         report["overlay_scan"]={key:sum(s[key] for s in scans) for key in scans[0]}
         report["reference"]=summary
         report["runtime_binding_verified"]=False
         return report
 
-def main():
+def audit(path):
+    return audit_with(path, parse_projection, scan_overlay)
+
+def main(audit_func=audit):
     parser=argparse.ArgumentParser(description=__doc__); parser.add_argument("usb19",type=Path)
-    try: result=audit(parser.parse_args().usb19)
+    try: result=audit_func(parser.parse_args().usb19)
     except (OSError,ValueError,TypeError,KeyError,AttributeError,IndexError,struct.error,RuntimeError,zipfile.BadZipFile):
         print(json.dumps({"evidence":"REFERENCE_REJECTED","vehicle_test_allowed":False})); return 2
     print(json.dumps(result,indent=2,sort_keys=True));return 0
